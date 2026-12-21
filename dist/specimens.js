@@ -1,3 +1,4 @@
+import {volume} from './volume.js';
 import * as T from './three.js';
 const tau=2*Math.PI,cos=Math.cos,sin=Math.sin,V=T.Vector3;
 const palette=[0x51c9c6,0xf5bd79,0xb5a3fa,0xe4716f,0x87b9f6,0xd272ac,0xe4d8ad,0x85d79f];
@@ -51,6 +52,7 @@ async function surface(key,j,ghost,dir){
 }
 export async function specimen(key,catalog){
  const group=new T.Group(),entry=catalog[key];
+ if(entry[0]==='scan')group.add(await volume(key,entry,bytes));else
  if(['density','trace'].includes(entry[0])){
   const mesh=await surface(key,0,false,'extra');group.add(mesh);
   if(entry[0]==='density'){
@@ -101,6 +103,78 @@ function draw(k,root){
  }
  function granules(id,num,r,c){
   for(let i=0;i<num;i++){const a=rand()*tau,y=rand()*1.8-.9,h=Math.sqrt(1-y*y)*.85;ball(id,h*cos(a),y,h*sin(a),r,r,r,c)}
+ }
+ if(['major-groove','minor-groove'].includes(k)){
+  const pts=(a,r)=>Array.from({length:110},(_,i)=>[r*cos(i*.1+a),i*.052-2.83,r*sin(i*.1+a)]);
+  for(const a of [0,2.32])path('dna',pts(a,1),.105,blue);
+  for(let i=0;i<18;i++)line('base-pair',pts(0,1)[i*6],pts(2.32,1)[i*6],.051,aqua);
+  path(k,pts(k==='minor-groove'?1.16:1.16+Math.PI,1.05),k==='minor-groove'?.12:.24,gold);
+  return
+ }
+ if(["action-potential", "node-of-ranvier", "myelinated-axon"].includes(k)){
+  line('axolemma',[-2,0,0],[2,0,0],.11,gold);
+  for(let i=-2;i<=2;i++){
+   line('myelin',[i*.8-.32,0,0],[i*.8+.32,0,0],.21,blue);
+   if(i<2)ball('node-of-ranvier',i*.8+.4,0,0,.088,.14,.14,aqua).userData.node=i+2
+  }return
+ }
+ if(["neuromuscular-junction", "motor-endplate", "junctional-folds", "motor-synaptic-cleft", "motor-synaptic-vesicle"].includes(k)){
+  ball('motor-axon',0,.72,0,1.18,.59,.66,blue,.38);
+  for(let i=-3;i<=3;i++){
+   ball('motor-synaptic-vesicle',i*.245,.48+.016*i*i,0,.108,.108,.108,gold);
+   for(let j=0;j<6;j++)ball('acetylcholine',i*.245+.08*(rand()-.5),.15,.27*(rand()-.5),.026,.026,.026,aqua).userData.transmit=rand();
+  }
+  for(let i=-5;i<=5;i++){
+   const x=i*.245;ball('junctional-folds',x,-.67,0,.103,.42,.49,pink);
+   for(let j=-2;j<=2;j++)ring('muscle-achr',x,-.225,j*.115,.037,.014,aqua).rotation.x=Math.PI/2
+  }
+  ball('motor-endplate',0,-1.02,0,1.55,.24,.65,pink);return
+ }
+ if(["peristalsis", "ureteric-wave"].includes(k)){
+  const gut=k==='peristalsis';
+  for(let i=0;i<=40;i++){
+   const o=ring(gut?'esophageal-muscle':'ureter-muscle',-2+i*.1,0,0,.43,.048,i%2?pink:red);
+   o.rotation.y=Math.PI/2;o.material.transparent=true;o.material.opacity=.52;o.userData.wall=true
+  }
+  ball(gut?'food-bolus':'urine-bolus',0,0,0,.41,.35,.35,gold).userData.bolus=true;return
+ }
+ if(["filtration-barrier", "glomerular-sieving", "glomerular-fenestra", "slit-diaphragm", "glomerular-basement-membrane"].includes(k)){
+  redcell(0,.91,0,.44);
+  ball('glomerular-basement-membrane',0,0,0,1.54,.115,.68,gold,.55);
+  for(let i=-4;i<=4;i++){
+   let x=i*.31;ball('glomerular-endothelium',x,.26,0,.124,.119,.52,pink);
+   ball('foot-process',x,-.29,0,.128,.14,.52,blue);
+   if(i===4)break;
+   line('slit-diaphragm',[x+.119,-.28,0],[x+.19,-.28,0],.013,aqua);
+   ring('glomerular-fenestra',x+.155,.26,0,.044,.012,pink).rotation.x=Math.PI/2;
+   for(let j=0;j<5;j++)ball('filtered-water',x+.155,.8,.04,.024,.024,.024,aqua).userData.pass=rand()
+  }return
+ }
+ if(["duct-transport", "sweat-pore", "sweat-duct-mouth", "sweat-duct-lumen"].includes(k)){
+  const curve=Array.from({length:120},(_,i)=>[.28*cos(i*.19),i*.022-1.32,.28*sin(i*.19)]);
+  const tube=path('sweat-duct-lumen',curve,.093,aqua);tube.material.transparent=true;tube.material.opacity=.33;
+  for(let i=0;i<20;i++)ball('duct-transport',0,0,0,.05,.05,.05,blue).userData.flow=i/20;
+  for(let j=-6;j<=6;j++)ball('epidermis',j*.16,1.26,-.37,.13,.11,.35,pink,.57);
+  ring('sweat-pore',...curve[119],.103,.025,gold).rotation.x=Math.PI/2;return
+ }
+ if(k.startsWith('skin-scan')){
+  const thin=k==='skin-scan-plane',outer=k==='skin-scan-layer',under=k==='skin-scan-trough',duct=k==='skin-scan-spiral';
+  const thick=thin?.036:.78;
+  const edge=(x,j)=>[.58+.11*cos(x*7),.36+.105*cos(x*7),-.26-.19*cos(x*14),-.97][j];
+  for(let j=0;j<(outer?1:under?2:3);j++){
+   const geo=new T.BoxGeometry(3.62,1,thick,142,1,4),pos=geo.attributes.position;
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i)+.04*sin(4*pos.getZ(i));
+    pos.setY(i,edge(x,pos.getY(i)>0?j:j+1))
+   }
+   geo.computeVertexNormals();
+   add(['stratum-corneum','epidermis','dermis'][j],geo,[gold,pink,purple][j],0,0,0,duct?.14:1)
+  }
+  if(!under){
+   const z=thin?.041:.402;
+   path('sweat-duct-lumen',Array.from({length:110},(_,i)=>[.067*sin(i*.21),-.94+i*.015,z+.052*cos(i*.21)]),.027,aqua);
+   ring('sweat-pore',0,.7,z,.054,.021,aqua).rotation.x=Math.PI/2
+  }return
  }
  if(k==='erythrocyte'||k==='red-membrane'){redcell(0,0,0).name=k;return}
  if(k==='endothelial-shear'||k==='capillary'||k==='capillary-wall'||k==='plasma'){

@@ -11,7 +11,12 @@ const processes=[
  ['exocytosis','Insulin release','إفراز الإنسولين'],
  ['surfactant-release lamellar-body','Surfactant release','إفراز المادة الخافضة للتوتر السطحي'],
  ['endocytic-carrier endothelial-microtubule','Vesicle transport','نقل الحويصلات'],
- ['cardiac-dyad calcium-spark','Calcium spark','شرارة الكالسيوم']
+ ['cardiac-dyad calcium-spark','Calcium spark','شرارة الكالسيوم'],
+["action-potential node-of-ranvier myelinated-axon", "Nerve impulse", "السيال العصبي"],
+["neuromuscular-junction motor-endplate junctional-folds motor-synaptic-cleft motor-synaptic-vesicle", "Motor endplate", "اللوحة المحركة"],
+["peristalsis ureteric-wave", "Peristaltic wave", "الحركة الدودية"],
+["filtration-barrier glomerular-sieving glomerular-fenestra slit-diaphragm glomerular-basement-membrane", "Filtration", "الترشيح"],
+["duct-transport sweat-pore sweat-duct-mouth sweat-duct-lumen", "Sweat flow", "تدفّق العرق"]
 ];
 export function processFor(k){return processes.find(r=>r[0].split(' ').includes(k))}
 export function phase(k,g,u){
@@ -45,6 +50,25 @@ export function phase(k,g,u){
    const v=Math.max(0,(u-.4*d.ion)*1.55);
    p.y=h.y+Math.min(.4,v)+.15*Math.sin(6*d.ion)*v;
    p.z=h.z+v*(.45+d.ion);p.x=h.x*(1+v)
+  }
+  if(mode===12&&d.node!==undefined){
+   const f=Math.exp(-((u*4.6-.8-d.node)**2)*6);
+   m.material.emissive.setRGB(f,.62*f,.08*f);m.scale.copy(d.size??=m.scale.clone()).multiplyScalar(1+.38*f)
+  }
+  if(mode===13&&d.transmit!==undefined){
+   const v=Math.max(0,Math.min(1,(u-d.transmit*.38)*1.8));p.y=.16-.368*v;m.scale.setScalar(.026*Math.min(1,v*8,(1-v)*12))
+  }
+  if(mode===14){
+   let x=u*3.16-1.58;
+   if(d.bolus)p.x=x;
+   if(d.wall){let r=1-.56*Math.exp(-(((h.x-x+.58)*3)**2));m.scale.set(r,r,1)}
+  }
+  if(mode===15){
+   if(d.pass!==undefined)p.y=1.18-2.36*((u+d.pass)%1);
+   if(n==='erythrocyte')p.x=2*u-1
+  }
+  if(mode===16&&d.flow!==undefined){
+   let i=((d.flow+u)%1)*119;p.set(.28*Math.cos(i*.19),i*.022-1.32,.28*Math.sin(i*.19))
   }
   if(mode===0&&n==='erythrocyte'){
    p.x=((h.x+1.845+3.69*u)%3.69)-1.845;p.y=.07*Math.sin(3*p.x);m.rotation.z=1.15+.18*Math.sin(p.x*4)
@@ -94,6 +118,11 @@ const captions=[
  ['A granule reaches the cell membrane and releases insulin outside the cell.','تصل الحبيبة إلى غشاء الخلية وتُطلق الإنسولين خارجها.'],
  ['A lamellar body releases surfactant onto the alveolar lining.','يُفرز الجسم الصفائحي مادة خافضة للتوتر السطحي على بطانة الحويصلة الهوائية.'],
  ['The membrane carrier moves along a microtubule inside the endothelial cell.','تتحرك الحويصلة الناقلة على طول أنيبوب دقيق داخل الخلية البطانية.'],
- ['Calcium ions leave a local store through release channels and spread into the cell.','تخرج أيونات الكالسيوم من مخزنها عبر قنوات الإطلاق وتنتشر داخل الخلية.']
+ ['Calcium ions leave a local store through release channels and spread into the cell.','تخرج أيونات الكالسيوم من مخزنها عبر قنوات الإطلاق وتنتشر داخل الخلية.'],
+["Light marks the successive activation of nodes between segments of myelin.", "يوضّح الضوء تعاقب تنشيط العقد بين أجزاء غمد الميالين."],
+["A nerve ending releases acetylcholine across the gap toward receptors on a muscle fiber.", "تُطلق النهاية العصبية الأستيل كولين عبر الشق نحو مستقبلات الليف العضلي."],
+["The wall contracts behind the moving contents and relaxes ahead of them.", "ينقبض الجدار خلف المحتويات المتحركة ويرتخي أمامها."],
+["Small markers pass through the barrier while the red cell stays in the capillary.", "تعبر الجسيمات الصغيرة الحاجز بينما تبقى كرية الدم الحمراء داخل الشعيرة الدموية."],
+["Follow the fluid through the spiral duct to the surface of the skin.", "تتبّع السائل عبر القناة الحلزونية حتى سطح الجلد."]
 ];
 export const explanation=k=>captions[processes.indexOf(processFor(k))];

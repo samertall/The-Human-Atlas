@@ -9,8 +9,8 @@ const [catalog,index,dict,details,systems,notes]=await Promise.all(['micro','ind
 const query=new URLSearchParams(location.search),ref=query.get('model')==='female'?'female':'standard';
 const rows=new Map([...index.standard,...index.female,...index[ref]].map(r=>[r[0],r]));
 const title=(k,arabic=L.arabic)=>{const s=rows.get(k)?.[1]?.split('\n')[0]||'';return arabic?dict[s]||s:s};
-const keys=Object.keys(catalog),types=[['All studies','جميع الدراسات'],['Molecular coordinates','إحداثيات جزيئية'],['Microscopy','الفحص المجهري'],['Protein surfaces','أسطح البروتينات'],['Teaching models','نماذج تعليمية'],['Simulations','المحاكاة']];
-const type=k=>['density','trace'].includes(catalog[k][0])?2:catalog[k].length>=3?1:catalog[k][0].startsWith('H01')?2:catalog[k][0]==='surface'?3:4;
+const keys=Object.keys(catalog),types=[['All studies','جميع الدراسات'],['Molecular coordinates','إحداثيات جزيئية'],['Microscopy','الفحص المجهري'],['Protein surfaces','أسطح البروتينات'],['Teaching models','نماذج تعليمية'],['Simulations','المحاكاة'],['Scan volumes','المسح الحجمي']];
+const type=k=>['density','trace','scan'].includes(catalog[k][0])?2:catalog[k].length>=3?1:catalog[k][0].startsWith('H01')?2:catalog[k][0]==='surface'?3:4;
 const canvas=$('canvas'),stage=id('stage'),find=id('find'),select=id('systems'),list=id('list'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,20),root=new T.Group(),ray=new T.Raycaster();
 const gl=new T.WebGLRenderer({canvas,alpha:true,antialias:true});gl.setPixelRatio(Math.min(devicePixelRatio,2));
 scene.add(root,new T.HemisphereLight(0xfff3e6,0x99b5dd,1.33));camera.position.z=4;
@@ -25,7 +25,7 @@ gl.localClippingEnabled=true;
 const plane=new T.Plane(new T.Vector3(0,0,-1),0);
 let picked=-1;
 const families=[
- ['hemoglobin','deoxy-hemoglobin'],['sglt1-outward','sglt1-closed','sglt1-inward'],
+ ['skin-scan','skin-scan-layer','skin-scan-spiral','skin-scan-plane','skin-scan-trough'],['fovea-scan','aoslo-scan'],['hemoglobin','deoxy-hemoglobin'],['sglt1-outward','sglt1-closed','sglt1-inward'],
  ['sglt2','sglt2-releasing','sglt2-inward'],['abca3','abca3-bound'],['albumin','albumin-apo'],
  ['sodium-potassium-pump','sodium-pump-outward','sodium-pump-k'],['olfactory-cng','olfactory-closed-channel'],
  ['short-linker','long-linker'],['cem-nucleosome','cem-linker','cem-core']
@@ -52,6 +52,13 @@ function tint(){
  if(picked>=0)mesh.setColorAt(picked,new T.Color(0x33ffbc))
 }
 let playing=false,frame=0,elapsed=0,last=0;
+let axis=2;
+const scanning=()=>catalog[current]?.[0]==='scan';
+id('axis').onclick=()=>{
+ axis=(axis+1)%3;cut=true;play(false);seek(.5);
+ angle=axis===0?-Math.PI/2:0;pitch=axis===1?Math.PI/2:0;paint()
+};
+id('level').oninput=clip;
 function tools(){
  const proc=processFor(current);
  id('motion').hidden=!proc;
@@ -67,11 +74,23 @@ function tools(){
   tr('slice',cut?'3D surface':'View slices',cut?'السطح ثلاثي الأبعاد':'عرض الشرائح');
   hint('depth','Density map slice','شريحة من خريطة الكثافة')
  }
- id('depth').hidden=!cut;
+ id('scanTools').hidden=!scanning();
+ if(scanning()){
+  id('motion').hidden=false;
+  tr('play',(playing?'Ⅱ Pause':'▶ Scan'),(playing?'Ⅱ إيقاف مؤقت':'▶ مسح'));
+  hint('phase','Scan depth','عمق المسح');hint('axis','Change slice axis','تغيير محور الشريحة');
+  hint('level',cut?'Slice contrast':'Density threshold',cut?'تباين الشريحة':'عتبة الكثافة');
+  id('axis').textContent='XYZ'[axis];
+  tr('slice',cut?'3D volume':'View slices',cut?'عرض حجمي':'عرض الشرائح')
+ }
+ if(scanning()&&current==='aoslo-scan'){
+  id('motion').hidden=true;id('tools').style.display='none';id('axis').hidden=true;
+ }else{id('tools').style.display='';id('axis').hidden=false}
+ id('depth').hidden=!cut||scanning();
  const related=id('related');related.replaceChildren();
  const parent=catalog[current]?.[3],family=families.find(a=>a.includes(current))||[];
  for(const key of keys){
-  if(key===current||key!==parent&&catalog[key][3]!==current&&!family.includes(key))continue;
+  if(key===current||key!==parent&&catalog[key][3]!==current&&!family.includes(key)&&!(scanning()&&catalog[key][0]==='scan'&&catalog[key][1]===catalog[current][1]&&catalog[current][1]!=='HiP-CT'))continue;
   const button=document.createElement('button');
   button.textContent=(key===parent?'↑ ':'')+title(key);
   button.onclick=()=>{select.value='0';find.value='';go(key)};
@@ -79,6 +98,13 @@ function tools(){
  }
 }
 function clip(){
+ if(scanning()){
+  const entry=catalog[current],n=entry[5][axis],i=Math.round(elapsed*(n-1));
+  group.children[0].userData.update(axis,cut?i:-1,+id('level').value/100);
+  if(current==='aoslo-scan'){id('pick').textContent=t('Reflectance · 0.503 µm per pixel','الانعكاس · ٠٫٥٠٣ ميكرومتر لكل بكسل');paint();return}
+  id('pick').textContent=(cut?'XYZ'[axis]+' · '+L.number(i+1)+' / '+L.number(n):t('Volume','حجم'))+' · '+(Array.isArray(entry[6])?entry[6].map(x=>L.number(x)).join(' × '):L.number(entry[6]))+t(' nm spacing',' نانومتر بين العينات');
+  paint();return
+ }
  if(catalog[current]?.[0]==='density'){
   const [mesh,planeMesh]=group.children;
   mesh.visible=!cut;planeMesh.visible=cut;
@@ -92,10 +118,10 @@ function clip(){
  for(const m of group.children){m.material.clippingPlanes=cut?[plane]:null;m.material.needsUpdate=true}
  paint()
 }
-id('slice').onclick=()=>{if(group){cut=!cut;tools();clip()}};
+id('slice').onclick=()=>{if(group){cut=!cut;if(scanning())play(false);else tools();clip()}};
 id('depth').oninput=clip;
 function seek(u){
- elapsed=u;id('phase').value=Math.round(1000*u);phase(current,group,u);paint()
+ elapsed=u;id('phase').value=Math.round(1000*u);if(scanning()){if(!cut){cut=true;tools()}clip();return}phase(current,group,u);paint()
 }
 function tick(now){
  if(!playing)return;
@@ -124,11 +150,11 @@ function labels(){
  hint('systems','Microscope gallery','معرض المجهر');hint('find','Search microscopic models','ابحث في النماذج المجهرية');find.placeholder=find.title;
  canvas.setAttribute('aria-label',t('Rotate with arrow keys','استخدم الأسهم للتدوير'));
  const index=select.value||'0';select.replaceChildren(...types.map((x,j)=>new Option(t(...x),j)));select.value=index;
- renderList();panel();tools();if(cut)clip()
+ renderList();panel();tools();if(cut||scanning())clip()
 }
 function renderList(){
  const q=normalize(find.value),lang=/[ء-ي]/.test(q),collate=new Intl.Collator(L.code);
- const options=keys.filter(k=>(!+select.value||(+select.value===5?processFor(k):type(k)===+select.value))&&(!q||[title(k,true),title(k,false),k,catalog[k][0]].some(s=>normalize(s).includes(q))));
+ const options=keys.filter(k=>(!+select.value||(+select.value===6?catalog[k][0]==='scan':+select.value===5?processFor(k):type(k)===+select.value))&&(!q||[title(k,true),title(k,false),k,catalog[k][0],String(catalog[k][1])].some(s=>normalize(s).includes(q))));
  options.sort((a,b)=>Number(normalize(title(b,lang))===q)-Number(normalize(title(a,lang))===q)||collate.compare(title(a),title(b)));
  list.replaceChildren();list.classList.toggle('searching',!!q);
  for(const k of options){
@@ -143,9 +169,12 @@ function panel(){
  const detail=details[model+'/'+current],system=systems[model].find(x=>x.id===detail?.system);
  const fact=system?description(current,detail.name,system,model)[0]:null;
  const groupLabel=rows.get(current)[2].split('\n')[0];
- const info=entry[0]==='density'?t('Electron density surface. View slices to move through the map along its Z axis.','سطح خريطة الكثافة. اختر عرض الشرائح للتنقل عبر الخريطة على المحور الرأسي Z.'):entry[0]==='trace'?t('Estimated nuclear envelope surface with a modeled pore opening.','سطح تقريبي للغلاف النووي مع فتحة مسام ممثّلة بنموذج.'):processFor(current)?t(...explanation(current))+t(' Schematic timing and scale.',' الزمن والمقياس تقريبيان.'):molecular?t('Rotate to compare the positions of atoms. Switch colors to distinguish structural groups.','دوّر النموذج لمقارنة مواضع الذرات. بدّل الألوان لتمييز المجموعات البنيوية.'):type(current)===2?t('Reconstructed from serial electron microscopy. Fine boundaries are simplified.','أُعيد بناء السطح من صور مجهر إلكتروني متسلسلة مع تبسيط الحدود الدقيقة.'):type(current)===3?t('A simplified molecular surface derived from structural data.','سطح جزيئي مبسّط مستمد من بيانات البنية.'):t('Schematic model. Sizes and spacing are illustrative.','نموذج توضيحي بأحجام ومسافات تقريبية.');
- id('caption').textContent=t(...types[type(current)])+(molecular?' · '+entry[0]+' · '+L.number(entry[1])+t(' sites',' موقعًا'):entry[0]==='density'?' · '+entry[1]:entry[0]==='trace'?' · EMD-6948':type(current)===2?' · H01':'');
- $('h1').textContent=title(current);
+ const info=current.startsWith('skin-scan')?t('Illustration only. The original fingertip OCT was unavailable. Layers and duct positions are schematic.','رسم توضيحي فقط. تعذّر الوصول إلى التصوير المقطعي الأصلي لطرف الإصبع. مواضع الطبقات والقناة تقريبية.'):current==='aoslo-scan'?t('A single reflectance image of the fovea. Zoom to inspect the cone mosaic.','صورة انعكاسية مفردة للنقرة المركزية. كبّر الصورة لاستكشاف توزيع المخاريط.'):current==='fovea-scan'?t('Registered optical coherence tomography of the right fovea. Each section shows retinal layers.','تصوير مقطعي بالتماسك البصري للنقرة المركزية اليمنى. يُظهر كل مقطع طبقات الشبكية.'):entry[8]==='tissue'?(
+ entry[1]==='H01'?t('Serial electron microscopy from the H01 human cortex dataset. Adjacent pixels were averaged in the image plane.','مقاطع مجهر إلكتروني متسلسلة من القشرة المخية البشرية. حُسب متوسط البكسلات المتجاورة في مستوى الصورة.'):
+ entry[1]==='SBF-SEM'?t('Serial sections from Arkill et al. The branch, lumen and space views use approximate masks from the color annotations.','مقاطع متسلسلة من دراسة أركيل وزملائه. تستند حدود الفرع واللمعة والحيّز إلى تقديرات من العلامات الملونة.'):
+ t('Human Organ Atlas phase-contrast tomography. Regions are approximate. Adjust the threshold to explore tissue boundaries.','تصوير مقطعي بتباين الطور من أطلس الأعضاء البشرية. المناطق تقريبية. اضبط العتبة لاستكشاف حدود الأنسجة.')):scanning()?(entry[1]==='EMD-6948'?t('HeLa cell tomogram. Regions are approximate. Slice contrast averages adjacent planes. The 3D view highlights darker material.','تصوير مقطعي لخلية هيلا. حدود المناطق تقريبية. يُحسب التباين من شرائح متجاورة ويُبرز العرض الحجمي المناطق الداكنة.'):t('Cryo-EM density. Scrub through slices or adjust the threshold in the 3D view. Colors indicate relative intensity.','خريطة كثافة بالمجهر الإلكتروني بالتبريد. تنقّل بين الشرائح أو اضبط عتبة الكثافة في العرض الحجمي. تعبّر الألوان عن الشدة النسبية.')):entry[0]==='density'?t('Electron density surface. View slices to move through the map along its Z axis.','سطح خريطة الكثافة. اختر عرض الشرائح للتنقل عبر الخريطة على المحور الرأسي Z.'):entry[0]==='trace'?t('Estimated nuclear envelope surface with a modeled pore opening.','سطح تقريبي للغلاف النووي مع فتحة مسام ممثّلة بنموذج.'):processFor(current)?t(...explanation(current))+t(' Schematic timing and scale.',' الزمن والمقياس تقريبيان.'):molecular?t('Rotate to compare the positions of atoms. Switch colors to distinguish structural groups.','دوّر النموذج لمقارنة مواضع الذرات. بدّل الألوان لتمييز المجموعات البنيوية.'):type(current)===2?t('Reconstructed from serial electron microscopy. Fine boundaries are simplified.','أُعيد بناء السطح من صور مجهر إلكتروني متسلسلة مع تبسيط الحدود الدقيقة.'):type(current)===3?t('A simplified molecular surface derived from structural data.','سطح جزيئي مبسّط مستمد من بيانات البنية.'):t('Schematic model. Sizes and spacing are illustrative.','نموذج توضيحي بأحجام ومسافات تقريبية.');
+ id('caption').textContent=t(...types[type(current)])+(molecular?' · '+entry[0]+' · '+L.number(entry[1])+t(' sites',' موقعًا'):scanning()||entry[0]==='density'?' · '+entry[1]:entry[0]==='trace'?' · EMD-6948':type(current)===2?' · H01':'');
+ $('h1').textContent=title(current)+(current.startsWith('skin-scan')?t(' · Illustration',' · رسم توضيحي'):'');
  $('section p').textContent=(fact?t(fact,notes[fact]):t('Context: ','السياق: ')+t(groupLabel,dict[groupLabel]||groupLabel))+ ' · '+info;
  const k=selected&&rows.has(selected)?selected:current;
  id('read').href='./'+L.path(model,k);id('back').href='./'+L.path(model,current);
@@ -174,10 +203,10 @@ function go(k){
  load(k)
 }
 function reset(){
- if(!group)return;picked=-1;if(type(current)===1)tint();cut=false;play(false);id('depth').value=catalog[current][0]==='density'?catalog[current][2]/2:0;seek(0);clip();
- angle=0;pitch=0;zoom=1;origin.set(0,0,0);toggle(false);selected='';isolated=false;
+ if(!group)return;axis=2;id('level').value=catalog[current][7]==='rim'?18:catalog[current][8]?50:38;picked=-1;if(type(current)===1)tint();cut=false;play(false);id('depth').value=catalog[current][0]==='density'?catalog[current][2]/2:0;seek(scanning()?.5:0);clip();
+ angle=0;pitch=current==='skin-scan-trough'?-1.16:0;zoom=1;origin.set(0,0,0);toggle(false);selected='';isolated=false;
  for(const m of group?.children||[]){m.visible=!m.userData.slice;m.userData.hidden=false;m.material.emissive?.set(0)}
- panel();paint()
+ panel();if(scanning())clip();paint()
 }
 async function load(k){
  const stamp=++token;tr('busy','Loading model…','جارٍ تحميل النموذج…');
@@ -197,7 +226,7 @@ function choose(key){
  panel();paint()
 }
 function hit(e){
- if(!group||type(current)===1||catalog[current][0]==='density')return null;
+ if(!group||scanning()||type(current)===1||catalog[current][0]==='density')return null;
  const b=canvas.getBoundingClientRect();
  ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera);
  const results=ray.intersectObjects(group.children.filter(m=>m.visible),false).filter(r=>!cut||plane.distanceToPoint(r.point)>=0);

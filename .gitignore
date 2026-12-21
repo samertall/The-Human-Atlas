@@ -2,3 +2,6 @@ dist/assets/
 .vercel/
 dist/micro/
 dist/extra/
+dist/scans/
+dist/tissue/
+dist/retina/

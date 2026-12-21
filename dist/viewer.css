@@ -40,3 +40,5 @@ footer{justify-content:space-between}footer a{white-space:nowrap}
 #related button:hover{background:#213b40}
 @media(max-width:550px){#motion{bottom:44px}#viewer #motion button{font-size:.8rem}}
 html[dir=rtl] #motion,html[dir=rtl] #tools{direction:rtl}#viewer #motion button{white-space:normal;line-height:1.2}#motion input{flex-shrink:0}
+#scanTools:not([hidden]){position:absolute;top:52px;right:6px;padding:3px 10px;background:#10171eee;border:1px solid #85b6c436;color:#afeee4;border-radius:22px;display:flex;align-items:center;z-index:2}
+#viewer #scanTools button{color:#afeee4;padding:4px 8px}#viewer #scanTools input{width:88px;accent-color:#74d6c9}

@@ -76,6 +76,17 @@ if(L.arabic){
 const note=document.createElement('p');
 note.textContent=L.arabic?'يعرض المجهر إحداثيات مختصرة من بنك بيانات البروتين وأسطحًا مبسطة من بيانات المجهر الإلكتروني، منها بيانات القشرة المخية H01 من هارفارد وغوغل وبيانات S-BIAD3187. قد تظهر أجزاء من السلاسل فقط. النماذج التعليمية تقريبية.':'The microscope uses compact Protein Data Bank coordinates and simplified microscopy surfaces, including Harvard and Google’s H01 cortical data and S-BIAD3187. Some views show partial chains or representative positions. Teaching models are schematic.';
 document.querySelector('.split').before(note);
+const sources=document.createElement('div');
+for(const [en,ar,href] of [
+ ['Lung and kidney · Human Organ Atlas, Tafforeau et al., ESRF (2021), CC BY 4.0. Cropped HiP-CT volumes with adjusted contrast and reduced sampling.','الرئة والكلية · أطلس الأعضاء البشرية، تافورو وزملاؤه (٢٠٢١). مقاطع مقتصّة بتباين ودقة معدّلين. CC BY 4.0','https://human-organ-atlas.esrf.eu/'],
+ ['Renal microscopy · Arkill et al. (2014), supplements 5 and 6, CC BY 2.0. Frames were cropped, pooled and separated by overlay color.','الفحص المجهري للكلية · أركيل وزملاؤه (٢٠١٤). اقتُصّت الإطارات ودُمجت وفُصلت حسب اللون. CC BY 2.0','https://doi.org/10.1186/1471-2369-15-24'],
+ ['Cortex · Harvard and Google, Shapson-Coe et al. (2024), CC BY 4.0. H01 sections pooled in the image plane.','القشرة المخية · هارفارد وغوغل (٢٠٢٤). خُفّضت دقة مقاطع H01 في مستوى الصورة. CC BY 4.0','https://doi.org/10.1126/science.adk4858'],
+ ['Retina · Niklas Domdei and Wolf Harmening (2023), CC BY 4.0. Cropped registered OCT and single reflectance image.','الشبكية · نيكلاس دومداي وفولف هارمنينغ (٢٠٢٣). تصوير مقطعي مقتصّ وصورة انعكاسية منفردة. CC BY 4.0','https://doi.org/10.17632/89rykrg8j2.1'],
+ ['HeLa cell · Cai, Bock, Pilhofer and Gan. EMD-6948, CC0. Averaged overview and selected native-grid crops with 8-bit intensity.','خلية هيلا · تساي وبوك وبيلهوفر وغان. عرض عام ومناطق مختارة بشدة ٨ بت من EMD-6948. CC0','https://www.ebi.ac.uk/emdb/EMD-6948']
+]){
+ const p=document.createElement('p'),link=document.createElement('a');link.href=href;link.textContent=L.arabic?ar:en;p.append(link);sources.append(p)
+}
+note.after(sources);
 const labels=L.arabic?await (await fetch('data/credits-ar.json')).json():{};
 const tr=x=>labels[x]||x;
 const root=document.querySelector('#sources'),menu=document.querySelector('#toc');
