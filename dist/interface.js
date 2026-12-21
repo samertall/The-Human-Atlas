@@ -18,10 +18,9 @@ const translations={
  'Press':'اضغط على','or':'أو','to search both reference bodies.':'للبحث في نموذجي الجسم.',
  'Use Backspace for the previous view. Select the Atlas title to return to the whole body.':'استخدم مفتاح الحذف للرجوع إلى العرض السابق. واضغط على اسم الأطلس لعرض الجسم كاملًا.',
  'Switch languages in the top bar. Search in English or Arabic in either language.':'بدّل اللغة من الشريط العلوي. يمكنك البحث بالعربية أو الإنجليزية في كلتا الواجهتين.',
- 'Open the original viewer (English)':'فتح العارض الأصلي بالإنجليزية',
  'Sources and credits':'المصادر وحقوق النشر',
  'Preparing the anatomy':'جارٍ تحميل الأطلس…',
- 'Open original viewer (English)':'فتح العارض الأصلي بالإنجليزية'
+ 'Explore in 3D':'استكشف بالأبعاد الثلاثة'
 };
 const assign=[];
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);

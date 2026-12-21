@@ -1,3 +1,4 @@
+@font-face{font-family:"Noto Sans Arabic";src:url("fonts/Arabic.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 /* Mirror controls only. Patient orientation and illustration coordinates are fixed. */
 :root{--arabic:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
 button.language,.tools button.language{font:500 .94rem/1.4 SourceSans,var(--arabic);letter-spacing:0;border-radius:25px;min-width:74px;width:auto;height:35px;padding:0 12px;justify-content:center;gap:6px;border:1px solid #f1c9b139;background:#12141b99;color:var(--accent);white-space:nowrap}
@@ -103,3 +104,6 @@ html[dir=rtl] #hoverLabel{max-width:min(320px,90vw)}
  html[dir=rtl] .card{left:12px;right:auto;max-height:calc(100dvh - 123px)}
  html[dir=rtl] #atlas.system.hasCard #plate,html[dir=rtl] #atlas.detail.hasCard #plate{left:57%}
 }
+#enter3d{display:flex;align-items:center;gap:6px;border:1px solid #f1c9b157;color:var(--accent);background:#251f1d;border-radius:24px;height:41px;padding:0 13px;text-decoration:none;font-weight:600}
+#enter3d:hover{background:#53392d}
+@media(max-width:740px){#hint{display:none}#enter3d{height:37px;padding:0 10px}}

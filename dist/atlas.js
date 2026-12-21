@@ -93,10 +93,10 @@ function renderFacts(){
   key=detail.action||detail.related[0]?.[0]||system.id;
   text=title(local(detail.related.find(item=>item[0]===key)?.[1]))||currentName(key);
   const urls=detail.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" dir="auto" title="${esc(label)}">${esc(t(label,citations[label]||label))}</a>`).join('');
-  moreHTML=`<div class="moreInfo">${more?`<details><summary>${t('Read more','اقرأ المزيد')} ${svg('down')}</summary><p>${esc(more)}</p></details>`:''}<details><summary>${t('Sources','المصادر')} ${svg('down')}</summary>${urls}<a href="credits.html?lang=${lang.code}" target="_blank" rel="noopener">${t('Atlas credits and licenses','حقوق الأطلس وتراخيصه')}</a><a href="${live(model,scene)}">${t('View in the full atlas (English)','فتح العارض الأصلي بالإنجليزية')}</a></details></div>`;
+  moreHTML=`<div class="moreInfo">${more?`<details><summary>${t('Read more','اقرأ المزيد')} ${svg('down')}</summary><p>${esc(more)}</p></details>`:''}<details><summary>${t('Sources','المصادر')} ${svg('down')}</summary>${urls}<a href="credits.html?lang=${lang.code}" target="_blank" rel="noopener">${t('Atlas credits and licenses','حقوق الأطلس وتراخيصه')}</a><a href="${live(model,scene)}">${t('Explore in 3D','استكشف بالأبعاد الثلاثة')}</a></details></div>`;
  }
  cardHost.innerHTML=`<aside class="card" aria-label="${t('Key facts','معلومات أساسية')}"><div class="cardHead"><span class="eyebrow">${detail?esc(local(system.label)):t('Body system','أحد أجهزة الجسم')}</span><button class="round" aria-label="${t('Hide details','إخفاء التفاصيل')}" data-do="facts">${svg('close')}</button></div>
- <h1 class="${title(name).length>13?'long':''}">${fullName(name)}</h1>${body}${moreHTML}${detail?.extra?`<a class="cta" href="${live(model,scene)}">${t('Open detailed view (English)','فتح العرض التفصيلي بالإنجليزية')} ${svg('external')}</a>`:`<button class="cta" data-go="${esc(key)}">${esc(text)} ${svg('next')}</button>`}</aside>`;
+ <h1 class="${title(name).length>13?'long':''}">${fullName(name)}</h1>${body}${moreHTML}${detail?.extra?`<a class="cta" href="${live(model,scene)}">${t('Explore in 3D','استكشف بالأبعاد الثلاثة')} ${svg('external')}</a>`:`<button class="cta" data-go="${esc(key)}">${esc(text)} ${svg('next')}</button>`}</aside>`;
 }
 function artwork(){
  const art=illustration(),key=model+'/'+art, layer=$('#plate'),imageDetail=details[key],imageSystem=systems[model].find(s=>s.id===(imageDetail?.system||art));
@@ -121,7 +121,7 @@ function artwork(){
  img.decode().then(load).catch(()=>{if(img.naturalWidth)load();else if(stamp===lastOrder){layer.replaceChildren();$('#splash')?.remove()}});
 }
 // Indexed entries stay in the translated reader. The context image is clearly
-// distinguished from the selected study, which opens on the original site.
+// distinguished from the selected study, shown in anatomical context.
 function indexedStudy([id,name,parent,idx]){
  const models=systems[model];
  const section=models[idx]||{id:'body',label:'Human body',items:[],cta:[]};
@@ -152,7 +152,8 @@ function labels(){
  const name=title(viewName());
  $('#status').textContent=name+' · '+t(modelName(model)+' reference','نموذج '+modelName(model));
  $('#field').setAttribute('aria-label',title(nameOfPlate())+t('. Zoom and drag to explore. Select a structure for a closer look.','. كبّر الرسم واسحبه للاستكشاف، واختر جزءًا لرؤيته عن قرب.'));
- $('#originalLink').href=live(model,scene);
+ $('#enter3d').href=$('#originalLink').href=live(model,scene);
+ $('#enter3d span').textContent=t('3D','٣د');
  document.title=(scene==='body'?'':name+' · ')+t('The Human Atlas','أطلس جسم الإنسان');
  const img=$('#plate img');if(img)img.alt=altText();
 }

@@ -40,7 +40,7 @@ html[dir=rtl] #toc a{line-height:1.6}
 <body id="top">
 <div id="creditsBar"><a class="brand" href="./#body"><img src="mark.svg" alt="">The Human Atlas</a><button class="language" dir="auto"></button></div>
 <h1>Sources and credits</h1>
-<p>This independent reader uses anatomical illustrations, motion recordings, navigation artwork and a structure index from <a href="https://the-human-atlas.openai.chatgpt.site/#body">The Human Atlas</a>. The illustrations and recordings are unchanged. The interface, interactive regions, search and explanations have been rebuilt. The original English viewer and additional studies load from the original site. The bilingual edition preserves scientific identifiers, author credits and legal attributions.</p>
+<p>This independent reader uses anatomical illustrations, motion recordings, navigation artwork and a structure index from <a href="https://the-human-atlas.openai.chatgpt.site/#body">The Human Atlas</a>. The illustrations and recordings are unchanged. The interface, interactive regions, search and explanations have been rebuilt. The local 3D viewer renders anatomical surface data from the same atlas with Three.js r160. Models are simplified and do not represent every microscopic study. The bilingual edition preserves scientific identifiers, author credits and legal attributions.</p>
 <p>Each source has its own terms. The original <a href="https://the-human-atlas.openai.chatgpt.site/credits.html">credits and licenses</a> document how the Atlas authors assembled the illustrations, including which studies use separate reference specimens. The register below follows the December 17, 2026 edition.</p>
 <p>This is an educational reference. It does not provide a diagnosis or personal medical advice.</p>
 <div class="split"><div id="toc" role="navigation" aria-label="Contents"></div>
@@ -64,7 +64,7 @@ if(L.arabic){
  document.querySelector('.brand').lastChild.nodeValue='أطلس جسم الإنسان';
  document.querySelector('h1').textContent='المصادر وحقوق النشر';
  const intro=document.querySelectorAll('#top>p');
- intro[0].innerHTML='تستخدم هذه النسخة المستقلة الرسوم التشريحية وتسجيلات الحركة وأيقونات التنقل وفهرس التراكيب من <a href="https://the-human-atlas.openai.chatgpt.site/#body">أطلس جسم الإنسان</a>. بقيت الرسوم والتسجيلات كما هي. وأُعيد بناء الواجهة والمناطق التفاعلية والبحث والشروح بالعربية والإنجليزية. يعمل العارض الأصلي باللغة الإنجليزية على موقعه الخاص.';
+ intro[0].innerHTML='تستخدم هذه النسخة المستقلة الرسوم التشريحية وتسجيلات الحركة وأيقونات التنقل وفهرس التراكيب من <a href="https://the-human-atlas.openai.chatgpt.site/#body">أطلس جسم الإنسان</a>. بقيت الرسوم والتسجيلات كما هي. وأُعيد بناء الواجهة والمناطق التفاعلية والبحث والشروح بالعربية والإنجليزية. يعرض العارض المحلي نماذج تشريحية مبسّطة من بيانات الأطلس باستخدام مكتبة Three.js بالإصدار 160. لا تتوافر نماذج مستقلة لجميع التراكيب المجهرية.';
  intro[1].innerHTML='لكل مصدر شروطه الخاصة. يوضّح <a href="https://the-human-atlas.openai.chatgpt.site/credits.html">سجل المصادر والتراخيص الأصلي</a> طريقة إعداد الرسوم والدراسات التي تستند إلى عينات مرجعية منفصلة. يتبع السجل أدناه إصدار 17 ديسمبر 2026. حُفظت أسماء المؤلفين ومعرّفات الدراسات ونصوص نسب الأعمال بصيغها الأصلية.';
  intro[2].textContent='هذا مرجع تعليمي. لا يقدّم تشخيصًا أو مشورة طبية شخصية.';
  document.querySelector('#reading h2').textContent='قراءات إضافية';
@@ -117,7 +117,8 @@ for(const [pattern,title,id] of [[/^PDB-/,'Protein Data Bank','entries-pdb'],[/^
 topLink(archive);
 const notes=section('Software and font notices','notices');
 const type=article(notes,'Fonts and software','The saved edition uses Newsreader and Source Sans 3. The original live viewer has additional third-party software notices.');
-link(type,'Newsreader license','fonts/newsreader-license.txt');link(type,'Source Sans 3 license','fonts/sourcesans3-license.txt');link(type,'Original software notices','https://the-human-atlas.openai.chatgpt.site/credits.html#notices');
+link(type,L.arabic?"ترخيص خط نوتو العربي":"Noto Sans Arabic license","fonts/arabic-license.txt");
+link(type,L.arabic?'ترخيص مكتبة العرض الثلاثي الأبعاد Three.js':'Three.js r160 license','three-license.txt');link(type,'Newsreader license','fonts/newsreader-license.txt');link(type,'Source Sans 3 license','fonts/sourcesans3-license.txt');link(type,'Original software notices','https://the-human-atlas.openai.chatgpt.site/credits.html#notices');
 const idx=article(notes,'Illustrated views','The original registers identify the reference bodies, image entries, motion recordings and source materials.','stills');
 for(const [name,path] of [['Image index','data/plates.json'],['Recording index','data/motion.json'],['Source register','attributions.json'],['Credits in Markdown','CREDITS.md']])link(idx,name,'https://the-human-atlas.openai.chatgpt.site/'+path);
 topLink(notes);
