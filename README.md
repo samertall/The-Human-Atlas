@@ -15,3 +15,9 @@ The saved reader uses the artwork and register published at https://the-human-at
 - Use ?lang=ar or ?lang=en for Arabic or English. External citations are for reference only.
 
 Run bash build.sh to verify the illustrated atlas, translations and all 3D layers.
+
+## Bilingual microscope
+
+Open /micro.html?lang=ar#hemoglobin or /micro.html?lang=en#hemoglobin. The 174 studies include 74 molecular coordinate views, 36 microscopy surfaces, one composite capillary and 63 schematic teaching models. Some coordinate sets are partial or representative traces. See credits.html for sources. These views do not reproduce every simulation, slice or nested detail of the reference site.
+
+Run bash build.sh to unpack the local model archives and validate geometry and bilingual labels with verify-micro.mjs.

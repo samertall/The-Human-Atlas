@@ -1,7 +1,7 @@
 import {entry,search} from './search.js';
 const lang=window.atlasLanguage,t=lang.text;
 const homeWord=()=>t('Whole body','الجسم كاملًا'),backWord=()=>t('Back','رجوع');
-let dictionary,notes,citations,plates={};
+let micro={},dictionary,notes,citations,plates={};
 const ar=name=>String(name||'').split('\n').map(x=>dictionary[x.trim()]||x).join('\n');
 const local=name=>lang.arabic?ar(name):name;
 import {description} from './facts.js';
@@ -35,7 +35,7 @@ let lastOrder=0;
 const title=t=>t?.split('\n')[0]||'';
 const other=r=>r==='standard'?'female':'standard';
 const modelName=r=>r==='standard'?t('Male','ذكر'):t('Female','أنثى');
-const route=lang.path,live=(r,id)=>'live.html'+route(r,id);
+const route=lang.path,live=(r,id)=>(Object.hasOwn(micro,id)?'micro.html':'live.html')+route(r,id);
 const currentName=id=>title(local(lookups[model].get(id)?.[1]||systems[model].find(s=>s.id===id)?.label||homeWord()));
 const fullName=(name)=>name.split('\n').map((s,i)=>i?'<small>'+esc(s)+'</small>':esc(s)).join('');
 const viewName=()=>local(detail?.name||system?.title||homeWord());
@@ -154,6 +154,8 @@ function labels(){
  $('#field').setAttribute('aria-label',title(nameOfPlate())+t('. Zoom and drag to explore. Select a structure for a closer look.','. كبّر الرسم واسحبه للاستكشاف، واختر جزءًا لرؤيته عن قرب.'));
  $('#enter3d').href=$('#originalLink').href=live(model,scene);
  $('#enter3d span').textContent=t('3D','٣د');
+ $('#microHome').href='micro.html'+route(model,Object.hasOwn(micro,scene)?scene:'h01-capillary');
+ $('#microHome').title=t('Microscope','المجهر');$('#microHome').setAttribute('aria-label',$('#microHome').title);
  document.title=(scene==='body'?'':name+' · ')+t('The Human Atlas','أطلس جسم الإنسان');
  const img=$('#plate img');if(img)img.alt=altText();
 }
@@ -324,7 +326,7 @@ window.addEventListener('hashchange',()=>{if((location.hash.slice(1)||'body')!==
 compact.addEventListener('change',()=>{folded=compact.matches;navigation();map.reset()});
 motionOff.addEventListener('change',artwork);
 try{
- [systems,index,details,motion,dictionary,notes,citations]=await Promise.all(['systems','index','details','motion','arabic','notes-ar','titles-ar'].map(data));
+ [systems,index,details,motion,dictionary,notes,citations,micro]=await Promise.all(['systems','index','details','motion','arabic','notes-ar','titles-ar','micro'].map(data));
  dictionary['Body system']='أحد أجهزة الجسم';
  prepareCatalog();render();
 }catch(err){

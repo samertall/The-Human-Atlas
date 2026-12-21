@@ -107,3 +107,5 @@ html[dir=rtl] #hoverLabel{max-width:min(320px,90vw)}
 #enter3d{display:flex;align-items:center;gap:6px;border:1px solid #f1c9b157;color:var(--accent);background:#251f1d;border-radius:24px;height:41px;padding:0 13px;text-decoration:none;font-weight:600}
 #enter3d:hover{background:#53392d}
 @media(max-width:740px){#hint{display:none}#enter3d{height:37px;padding:0 10px}}
+#microHome{display:grid;place-items:center;border-radius:50%;background:#16272e;border:1px solid #73d9ce66;color:#a6ece7;width:40px;height:40px}#microHome:hover{background:#204448}
+@media(max-width:900px){#hint{display:none}#zoom{gap:4px}#zoom button{max-width:34px}}

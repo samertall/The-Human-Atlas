@@ -76,7 +76,7 @@ function choose(k,focus){
  else id('list').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function language(){
- L.switches();document.title=t('3D anatomy · The Human Atlas','التشريح ثلاثي الأبعاد · أطلس جسم الإنسان');
+ L.switches();label(id('microLink'),'Microscope','المجهر');id('microLink').href='micro.html'+L.path(ref,'h01-capillary');document.title=t('3D anatomy · The Human Atlas','التشريح ثلاثي الأبعاد · أطلس جسم الإنسان');
  label($('#back span'),'Atlas','الأطلس');label(id('male'),'Male','ذكر');label(id('female'),'Female','أنثى');
  for(const [k,r] of [['male','standard'],['female','female']]){
   id(k).setAttribute('aria-pressed',String(ref===r));id(k).onclick=()=>{if(ref!==r)location.href='live.html'+L.path(r,home())}
@@ -160,7 +160,7 @@ id('isolate').onclick=()=>{isolated=!isolated;panel();fit(objects.filter(m=>m.vi
 id('hide').onclick=()=>{for(const m of objects)if(m.name===selected)m.userData.hidden=true;selected=null;isolated=false;panel();if(!objects.some(m=>m.visible&&!m.material.transparent))reset()};
 id('skin').onclick=()=>{skin=!skin;panel()};
 function failed(e){console.error(e);label(id('busy'),'Could not load 3D. Check WebGL and reload.','تعذّر تحميل العرض ثلاثي الأبعاد. تحقّق من دعم WebGL وأعد التحميل.')}
-try{
+if(Object.hasOwn(await data('micro'),start)){location.replace('micro.html'+L.path(ref,start))}else try{
  label(id('busy'),'Loading anatomy…','جارٍ تحميل التراكيب…');
  gl=new T.WebGLRenderer({canvas,alpha:true,antialias:true});gl.setPixelRatio(Math.min(devicePixelRatio,2));
  camera.position.z=4;scene.add(root,new T.HemisphereLight(0xfff9ee,0xb5c5e4,1.32));
