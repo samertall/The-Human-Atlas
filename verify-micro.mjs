@@ -9,6 +9,7 @@ for(const k of Object.keys(catalog)){
  label(k);
  const context=entries.get(k)[2].split('\n')[0];assert(dict[context],context);
  const g=await specimen(k,catalog);
+ if(catalog[k][0]==="oct"){const view=g.children[0],count=catalog[k][2];view.userData.show(0);const start=view.material.map.image.data.slice();for(let i=1;i<count;i++)view.userData.show(i);assert.notDeepEqual(view.material.map.image.data,start,k);const alt=await specimen(k,{[k]:["illustration"]});assert(alt.children.length>1,k)}
  if(catalog[k][0]==="scan"){const e=catalog[k],m=g.children[0];assert.equal(m.material.uniforms.field.value.image.data.length,e[5].reduce((a,b)=>a*b));for(let axis=0;axis<3;axis++){assert(e[4][axis]+e[5][axis]<=e[2][axis]);m.userData.update(axis,e[5][axis]-1,.5);assert(m.material.uniforms.section.value<1)}}
  if(processFor(k))for(const u of [0,.25,.5,.75,1]){phase(k,g,u);g.updateMatrixWorld();assert(g.children.every(m=>m.matrixWorld.elements.every(Number.isFinite)&&m.geometry.attributes.position.array.every(Number.isFinite)),k)}
  if(catalog[k][0]==="density"){const plane=g.children[1];for(const i of [0,catalog[k][2]-1]){plane.userData.slice(i);assert.equal(plane.position.z,i)}}

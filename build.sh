@@ -5,6 +5,7 @@ cat media/atlas.tar.gz.* | tar -xzf -
 cat media/micro.tar.* | tar -xf -
 cat media/detail.tar.* | tar -xf -
 cat media/volumes.* | tar -xf -
+cat media/oct.* | tar -xf -
 cat media/retina.* | tar -xf -
 cat media/tissue.* | tar -xf -
 cat media/lamella.* >dist/scans/6948.gz

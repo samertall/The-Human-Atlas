@@ -1,3 +1,6 @@
+// Serhat et al., 10.17617/3.LF8H2Q. Force (N) and mean real areas in mm².
+const contact=[[0.025, 1.28366, 1.16069, 4.1882], [0.05, 3.69942, 6.5486, 14.19137], [0.075, 6.17469, 10.16939, 20.69206], [0.1, 8.12258, 13.01665, 27.93946], [0.125, 10.33235, 15.77625, 34.02902], [0.15, 12.37292, 17.78986, 38.83838], [0.175, 14.23941, 20.03796, 42.53246], [0.2, 15.79846, 21.84474, 45.92968], [0.225, 17.1438, 23.60662, 49.56104], [0.25, 18.7363, 25.53941, 52.36613], [0.275, 20.26188, 27.28273, 55.49625], [0.3, 21.76661, 28.82915, 58.42052], [0.325, 23.08422, 30.42902, 61.22223], [0.35, 24.33747, 31.95764, 63.69766], [0.375, 25.63152, 33.63189, 66.32251], [0.4, 26.88143, 34.95446, 68.85982], [0.425, 28.23606, 36.173, 71.32306], [0.45, 29.67304, 37.38543, 73.40098], [0.475, 31.03027, 38.53549, 75.35394], [0.5, 32.37687, 39.60972, 77.00056], [0.525, 33.76454, 40.94225, 78.59803], [0.55, 34.9133, 42.31725, 80.00878], [0.575, 35.84613, 43.61383, 81.34719], [0.6, 36.83143, 44.79603, 82.55903], [0.625, 37.82752, 45.79139, 84.00082], [0.65, 38.80602, 46.75145, 85.26056], [0.675, 39.96288, 47.65783, 86.58941], [0.7, 41.15232, 48.82972, 87.85392], [0.725, 42.12775, 49.84134, 89.02], [0.75, 43.08834, 50.85768, 90.28361], [0.775, 43.9994, 51.72281, 91.35545], [0.8, 44.89505, 52.39556, 92.46817], [0.825, 45.72986, 53.20127, 93.44835], [0.85, 46.65762, 53.94084, 94.3367], [0.875, 47.52773, 54.5938, 95.36652], [0.9, 48.44042, 55.40597, 96.36106], [0.925, 49.21841, 56.16781, 97.26867], [0.95, 49.95039, 57.2769, 98.17223]];
+export const contactAt=u=>contact[Math.round(u*(contact.length-1))];
 // Teaching cycles. The slider represents phase, not elapsed physiological time.
 const processes=[
  ['capillary capillary-wall endothelial-shear','Capillary flow','تدفق الدم في الشعيرات'],
@@ -16,7 +19,10 @@ const processes=[
 ["neuromuscular-junction motor-endplate junctional-folds motor-synaptic-cleft motor-synaptic-vesicle", "Motor endplate", "اللوحة المحركة"],
 ["peristalsis ureteric-wave", "Peristaltic wave", "الحركة الدودية"],
 ["filtration-barrier glomerular-sieving glomerular-fenestra slit-diaphragm glomerular-basement-membrane", "Filtration", "الترشيح"],
-["duct-transport sweat-pore sweat-duct-mouth sweat-duct-lumen", "Sweat flow", "تدفّق العرق"]
+["duct-transport sweat-pore sweat-duct-mouth sweat-duct-lumen", "Sweat flow", "تدفّق العرق"],
+["friction-ridge", "Finger contact", "تلامس الإصبع"],
+["rapid-afferent meissner-corpuscle meissner-ending meissner-capsule meissner-lamellar-cell", "Rapid touch response", "الاستجابة السريعة للمس"],
+["sustained-afferent merkel-cell merkel-disc merkel-granule merkel-nucleus merkel-villus", "Sustained touch response", "الاستجابة المستمرة للمس"]
 ];
 export function processFor(k){return processes.find(r=>r[0].split(' ').includes(k))}
 export function phase(k,g,u){
@@ -26,6 +32,19 @@ export function phase(k,g,u){
  for(const m of g.children){
   const d=m.userData,p=m.position,n=m.name;
   d.home??=p.clone();const h=d.home;
+  if(mode===17&&d.condition){
+   const r=Math.sqrt(contactAt(u)[d.condition]/Math.PI)*.148;
+   m.scale.set(r,r,1)
+  }
+  if(mode===18||mode===19){
+   const hold=Math.max(0,Math.min(1,(u-.1)*7,(.9-u)*7));
+   if(d.press){p.y=h.y-.19*hold;m.scale.y=d.press*(1-.09*hold)}
+   if(d.pulse!==undefined){
+    const active=mode===18?(u>.1&&u<.27||u>.75&&u<.92):u>.1&&u<.9;
+    m.scale.setScalar(active?.062:0);
+    p.y=-.44-1.04*((u*4+d.pulse)%1)
+   }
+  }
   if(mode===6&&d.wave!==undefined){
    const attr=m.geometry.attributes.position;
    d.xyz??=attr.array.slice();
@@ -123,6 +142,9 @@ const captions=[
 ["A nerve ending releases acetylcholine across the gap toward receptors on a muscle fiber.", "تُطلق النهاية العصبية الأستيل كولين عبر الشق نحو مستقبلات الليف العضلي."],
 ["The wall contracts behind the moving contents and relaxes ahead of them.", "ينقبض الجدار خلف المحتويات المتحركة ويرتخي أمامها."],
 ["Small markers pass through the barrier while the red cell stays in the capillary.", "تعبر الجسيمات الصغيرة الحاجز بينما تبقى كرية الدم الحمراء داخل الشعيرة الدموية."],
-["Follow the fluid through the spiral duct to the surface of the skin.", "تتبّع السائل عبر القناة الحلزونية حتى سطح الجلد."]
+["Follow the fluid through the spiral duct to the surface of the skin.", "تتبّع السائل عبر القناة الحلزونية حتى سطح الجلد."],
+["Slide to change the applied force. Circles represent mean real contact areas measured in two participants, not the shape of their prints.", "حرّك المؤشر لتغيير القوة. تُمثّل الدوائر متوسط مساحة التلامس الفعلية المقاسة لدى مشاركين اثنين ولا تُمثّل شكل بصمتيهما."],
+["The ending responds most strongly as pressure begins and ends. A steady indentation produces less activity.", "تكون الاستجابة أقوى عند بدء الضغط ورفعه، وينخفض النشاط عند ثبات الضغط."],
+["The nerve continues to signal while the skin is indented. Light pulses are schematic.", "يستمر العصب في إرسال الإشارات أثناء انضغاط الجلد. النبضات الضوئية توضيحية."]
 ];
 export const explanation=k=>captions[processes.indexOf(processFor(k))];

@@ -1,3 +1,4 @@
+import {recorded} from './fingertip.js';
 import {volume} from './volume.js';
 import * as T from './three.js';
 const tau=2*Math.PI,cos=Math.cos,sin=Math.sin,V=T.Vector3;
@@ -52,7 +53,7 @@ async function surface(key,j,ghost,dir){
 }
 export async function specimen(key,catalog){
  const group=new T.Group(),entry=catalog[key];
- if(entry[0]==='scan')group.add(await volume(key,entry,bytes));else
+ if(entry[0]==='oct')group.add(await recorded(key,entry,bytes));else if(entry[0]==='scan')group.add(await volume(key,entry,bytes));else
  if(['density','trace'].includes(entry[0])){
   const mesh=await surface(key,0,false,'extra');group.add(mesh);
   if(entry[0]==='density'){
@@ -156,6 +157,32 @@ function draw(k,root){
   for(let i=0;i<20;i++)ball('duct-transport',0,0,0,.05,.05,.05,blue).userData.flow=i/20;
   for(let j=-6;j<=6;j++)ball('epidermis',j*.16,1.26,-.37,.13,.11,.35,pink,.57);
   ring('sweat-pore',...curve[119],.103,.025,gold).rotation.x=Math.PI/2;return
+ }
+ if(k==='friction-ridge'){
+  for(let i=0;i<3;i++){
+   const disk=add(k,new T.CircleGeometry(1,64),[gold,aqua,purple][i],(i-1)*1.86,0,0);
+   disk.userData.condition=i+1;
+   ring(k,(i-1)*1.86,0,0,.86,.009,blue)
+  }
+  return
+ }
+ if(k.startsWith('merkel-')||k.startsWith('meissner-')||['rapid-afferent','sustained-afferent'].includes(k)){
+  const fast=k.startsWith('meissner-')||k==='rapid-afferent';
+  const nerve=fast?'rapid-afferent':'sustained-afferent';
+  line(nerve,[0,-1.51,0],[0,-.28,0],.087,gold);
+  for(let i=0;i<3;i++)ball(nerve,0,-.6,.1,.062,.062,.062,aqua).userData.pulse=i/3;
+  const pad=ball('epidermis',0,1.18,0,1.22,.32,.63,pink,.58);pad.userData.press=.32;
+  if(fast){
+   ball('meissner-capsule',0,.085,0,.43,.658,.39,blue,.15);
+   for(let i=0;i<9;i++)ball('meissner-lamellar-cell',.046*(i%2?1:-1),-.36+i*.109,0,.307,.041,.23,pink,.83);
+   path('meissner-ending',Array.from({length:94},(_,j)=>[.245*sin(j*.264),-.45+.011*j,.222*cos(j*.264)]),.033,gold)
+  }else{
+   ball('merkel-cell',0,.16,0,.588,.55,.44,pink,.42);
+   ball('merkel-nucleus',-.106,.2,0,.29,.237,.22,purple);
+   ball('merkel-disc',0,-.375,0,.38,.09,.33,gold);
+   for(let j=-3;j<=3;j++)line('merkel-villus',[j*.083,.61,0],[j*.09,.79-.009*j*j,0],.018,pink);
+   for(let i=0;i<20;i++)ball('merkel-granule',rand()*.49-.245,-.14-rand()*.142,rand()*.31-.155,.033,.033,.033,aqua)
+  }return
  }
  if(k.startsWith('skin-scan')){
   const thin=k==='skin-scan-plane',outer=k==='skin-scan-layer',under=k==='skin-scan-trough',duct=k==='skin-scan-spiral';

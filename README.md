@@ -18,7 +18,7 @@ Run bash build.sh to verify the illustrated atlas, translations and all 3D layer
 
 ## Bilingual microscope
 
-Open /micro.html?lang=ar#hemoglobin or /micro.html?lang=en#hemoglobin. The 428 views include 232 molecular coordinate views, 36 original surface views, one composite capillary, five EM density maps, one fitted pore surface, 43 scan entries and 110 schematic teaching views. The Simulations filter offers 17 schematic cycles across related entries. Section planes are geometric clips. The five EM density studies include interactive Z slices quantized to 8 bits. Coordinate subsets refer to half-open site ranges in the parent model. Site and group numbers are local display indices. Some coordinate sets are partial or representative traces. See credits.html for sources. These views do not reproduce every simulation, slice or nested detail of the reference site.
+Open /micro.html?lang=ar#hemoglobin or /micro.html?lang=en#hemoglobin. The 440 views include 232 molecular coordinate views, 36 original surface views, one composite capillary, five EM density maps, one fitted pore surface, 43 scan entries five fingertip OCT views and 117 schematic teaching views. The Simulations filter offers 20 teaching cycles across related entries. Section planes are geometric clips. The five EM density studies include interactive Z slices quantized to 8 bits. Coordinate subsets refer to half-open site ranges in the parent model. Site and group numbers are local display indices. Some coordinate sets are partial or representative traces. See credits.html for sources. These views do not reproduce every simulation, slice or nested detail of the reference site.
 
 Run bash build.sh to unpack the local model archives and validate geometry and bilingual labels with verify-micro.mjs.
 
@@ -26,9 +26,20 @@ Additional data come from the public Human Atlas coordinate exports, including P
 
 ## Scan sources and limits
 
-The scan browser serves local compressed display data. Several entries are linked regions of the same acquisition. Approximate crops, display thresholds and color-derived masks are illustrative. The five skin-scan entries are diagrams because the Hall et al. fingertip OCT volume could not be downloaded. AOSLO is a single image. The archive-scale raw data are not included.
+The scan browser serves local compressed display data. Several entries are linked regions of the same acquisition. Approximate crops, display thresholds and color-derived masks are illustrative. The five skin-scan entries use alternative recorded OCT imagery with an optional 3D illustration. Their sliders represent viewing angles or time, not depth. The Hall et al. raw voxel volume remains unavailable. AOSLO is a single image. The archive-scale raw data are not included.
 
 - EMD-6948 from wwPDB. SHA-256 of uncompressed source a7be0cdea0b46e9039bfe14f1b2e1eb30674ac3969bdf44bfe1b17418dd64361. Recreated the 640 × 618 × 90 display volume using 3 × 3 × 3 averages and 8-bit intensity. The pore detail uses the source spacing of 0.69 nm.
 - EMD-32220 and local base pair region. EMD-33962, 62395, 62396, 62439, 30947 and 36340 were averaged over 2 × 2 × 2 neighborhoods and windowed for display. EMDB maps are CC0.
 - Human Organ Atlas, Tafforeau et al., ESRF (2021), LADAF-2020-27, CC BY 4.0. Lung and kidney N5 data cropped, resampled and windowed. Renal serial sections from Arkill et al. doi 10.1186/1471-2369-15-24 (CC BY 2.0), frame pooling and approximate color separation. Cortical H01 tiles from Shapson-Coe et al. doi 10.1126/science.adk4858 (CC BY 4.0), 2 × 2 pooling in XY.
 - Domdei and Harmening, doi 10.17632/89rykrg8j2.1 (CC BY 4.0). Registered OCT crop and cone reflectance image from BAK8018R. Both display arrays matched their source register hashes.
+
+## Fingertip OCT
+
+The Vienna overview and sweat duct detail use all 71 viewing angles of HautFingerspitzeOCT.gif, medOCT group, Medical University of Vienna, via BoP on Wikimedia Commons. RGB extraction and detail crop are distributed under CC BY-SA 2.0 Austria.
+https://commons.wikimedia.org/wiki/File:HautFingerspitzeOCT.gif
+https://creativecommons.org/licenses/by-sa/2.0/at/
+
+Optical section, outer layer and ridge underside use three contact excerpts from Corniani et al. (eLife, DOI 10.7554/eLife.93554, Figure 1 video 1). Sampled at 10 fps beginning at 3.5, 29.7 and 16.5 seconds respectively, resized to 512 × 286, converted to grayscale and cropped in the viewer. CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+Contact-area comparison uses the atlas-derived CC0 force table from Serhat et al. (10.17617/3.LF8H2Q). The areas reflect two participants, not population reference values. Touch receptor models are explanatory animations.
