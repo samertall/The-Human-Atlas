@@ -1,3 +1,4 @@
+import {phase,processFor,explanation} from './processes.js';
 import {colors as elementColors} from './specimens.js';
 import * as T from './three.js';
 import {specimen,elements,recolor} from './specimens.js';
@@ -8,8 +9,8 @@ const [catalog,index,dict,details,systems,notes]=await Promise.all(['micro','ind
 const query=new URLSearchParams(location.search),ref=query.get('model')==='female'?'female':'standard';
 const rows=new Map([...index.standard,...index.female,...index[ref]].map(r=>[r[0],r]));
 const title=(k,arabic=L.arabic)=>{const s=rows.get(k)?.[1]?.split('\n')[0]||'';return arabic?dict[s]||s:s};
-const keys=Object.keys(catalog),types=[['All studies','جميع الدراسات'],['Molecular coordinates','إحداثيات جزيئية'],['Microscopy','الفحص المجهري'],['Protein surfaces','أسطح البروتينات'],['Teaching models','نماذج تعليمية']];
-const type=k=>catalog[k].length===3?1:catalog[k][0].startsWith('H01')?2:catalog[k][0]==='surface'?3:4;
+const keys=Object.keys(catalog),types=[['All studies','جميع الدراسات'],['Molecular coordinates','إحداثيات جزيئية'],['Microscopy','الفحص المجهري'],['Protein surfaces','أسطح البروتينات'],['Teaching models','نماذج تعليمية'],['Simulations','المحاكاة']];
+const type=k=>['density','trace'].includes(catalog[k][0])?2:catalog[k].length>=3?1:catalog[k][0].startsWith('H01')?2:catalog[k][0]==='surface'?3:4;
 const canvas=$('canvas'),stage=id('stage'),find=id('find'),select=id('systems'),list=id('list'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,20),root=new T.Group(),ray=new T.Raycaster();
 const gl=new T.WebGLRenderer({canvas,alpha:true,antialias:true});gl.setPixelRatio(Math.min(devicePixelRatio,2));
 scene.add(root,new T.HemisphereLight(0xfff3e6,0x99b5dd,1.33));camera.position.z=4;
@@ -20,6 +21,93 @@ let current='',group,token=0,angle=0,pitch=0,zoom=1,turn=false,selected='',chemi
 const origin=new T.Vector3(),pointers=new Map();
 const tr=(k,en,ar)=>id(k).textContent=t(en,ar);
 const hint=(k,en,ar)=>id(k).setAttribute('aria-label',id(k).title=t(en,ar));
+gl.localClippingEnabled=true;
+const plane=new T.Plane(new T.Vector3(0,0,-1),0);
+let picked=-1;
+const families=[
+ ['hemoglobin','deoxy-hemoglobin'],['sglt1-outward','sglt1-closed','sglt1-inward'],
+ ['sglt2','sglt2-releasing','sglt2-inward'],['abca3','abca3-bound'],['albumin','albumin-apo'],
+ ['sodium-potassium-pump','sodium-pump-outward','sodium-pump-k'],['olfactory-cng','olfactory-closed-channel'],
+ ['short-linker','long-linker'],['cem-nucleosome','cem-linker','cem-core']
+];
+function inspectSite(e){
+ const mesh=group.children[0],b=canvas.getBoundingClientRect();
+ ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera);
+ const local=ray.ray.clone().applyMatrix4(mesh.matrixWorld.clone().invert());
+ const data=mesh.instanceMatrix.array,p=new T.Vector3(),world=new T.Vector3();
+ let nearest=Infinity;picked=-1;
+ for(let i=0;i<mesh.count;i++){
+  const j=i*16,r=data[j];
+  p.fromArray(data,j+12);
+  const ds=local.distanceSqToPoint(p);if(ds>r*r)continue;
+  const distance=local.origin.distanceTo(p)-Math.sqrt(r*r-ds);
+  if(distance>=nearest)continue;
+  if(cut&&plane.distanceToPoint(world.copy(p).applyMatrix4(mesh.matrixWorld))<0)continue;
+  nearest=distance;picked=i
+ }
+ tint();panel();paint()
+}
+function tint(){
+ const mesh=group.children[0];recolor(mesh,chemical);
+ if(picked>=0)mesh.setColorAt(picked,new T.Color(0x33ffbc))
+}
+let playing=false,frame=0,elapsed=0,last=0;
+function tools(){
+ const proc=processFor(current);
+ id('motion').hidden=!proc;
+ if(proc){
+  tr('play',(playing?'Ⅱ Pause':'▶ Play')+' · '+proc[1],(playing?'Ⅱ إيقاف مؤقت':'▶ تشغيل')+' · '+proc[2]);
+  hint('phase','Teaching cycle position','موضع العرض التوضيحي')
+ }
+ const density=catalog[current]?.[0]==='density';
+ id('depth').min=density?0:-55;id('depth').max=density?catalog[current][2]-1:55;
+ tr('slice',cut?'Full view':'Section',cut?'عرض كامل':'مقطع');
+ hint('depth','Section depth','عمق المقطع');
+ if(density){
+  tr('slice',cut?'3D surface':'View slices',cut?'السطح ثلاثي الأبعاد':'عرض الشرائح');
+  hint('depth','Density map slice','شريحة من خريطة الكثافة')
+ }
+ id('depth').hidden=!cut;
+ const related=id('related');related.replaceChildren();
+ const parent=catalog[current]?.[3],family=families.find(a=>a.includes(current))||[];
+ for(const key of keys){
+  if(key===current||key!==parent&&catalog[key][3]!==current&&!family.includes(key))continue;
+  const button=document.createElement('button');
+  button.textContent=(key===parent?'↑ ':'')+title(key);
+  button.onclick=()=>{select.value='0';find.value='';go(key)};
+  related.append(button)
+ }
+}
+function clip(){
+ if(catalog[current]?.[0]==='density'){
+  const [mesh,planeMesh]=group.children;
+  mesh.visible=!cut;planeMesh.visible=cut;
+  if(cut){
+   planeMesh.userData.slice(+id('depth').value);
+   id('pick').textContent=t('Slice ','الشريحة ')+L.number(+id('depth').value+1)+' / '+L.number(catalog[current][2])
+  }else id('pick').textContent='';
+  paint();return
+ }
+ plane.constant=Number(id('depth').value)/100;
+ for(const m of group.children){m.material.clippingPlanes=cut?[plane]:null;m.material.needsUpdate=true}
+ paint()
+}
+id('slice').onclick=()=>{if(group){cut=!cut;tools();clip()}};
+id('depth').oninput=clip;
+function seek(u){
+ elapsed=u;id('phase').value=Math.round(1000*u);phase(current,group,u);paint()
+}
+function tick(now){
+ if(!playing)return;
+ const step=Math.min(80,now-last);last=now;
+ seek((elapsed+step/5500)%1);frame=requestAnimationFrame(tick)
+}
+function play(on){
+ cancelAnimationFrame(frame);playing=on;tools();
+ if(on){last=performance.now();frame=requestAnimationFrame(tick)}
+}
+id('play').onclick=()=>play(!playing);
+id('phase').oninput=()=>{play(false);seek(+id('phase').value/1000)};
 function paint(){
  const a=stage.clientWidth/Math.max(stage.clientHeight,1),v=.64*Math.max(1,1/a)/zoom;
  camera.left=-v*a;camera.right=v*a;camera.top=v;camera.bottom=-v;camera.updateProjectionMatrix();
@@ -31,16 +119,16 @@ function labels(){
  L.switches();document.title=title(current)+' · '+t('Microscope','المجهر');
  $('#back span').textContent=t('Atlas','الأطلس');tr('bodyLink','Body in 3D','الجسم ثلاثي الأبعاد');id('bodyLink').href='live.html'+L.path(ref,'body');
  tr('credits','Credits','المصادر');id('credits').href='credits.html?lang='+L.code;
- tr('guideText','Drag to rotate · Scroll or pinch to zoom','اسحب للتدوير · باعد بين إصبعين للتكبير');
+ if(type(current)===1)tr('guideText','Tap a site to inspect · Drag to rotate','اضغط لفحص موقع · اسحب للتدوير');else tr('guideText','Drag to rotate · Scroll or pinch to zoom','اسحب للتدوير · باعد بين إصبعين للتكبير');
  hint('minus','Zoom out','تصغير');hint('plus','Zoom in','تكبير');hint('reset','Reset view','إعادة ضبط العرض');hint('turn','Auto rotate','تدوير تلقائي');
  hint('systems','Microscope gallery','معرض المجهر');hint('find','Search microscopic models','ابحث في النماذج المجهرية');find.placeholder=find.title;
  canvas.setAttribute('aria-label',t('Rotate with arrow keys','استخدم الأسهم للتدوير'));
  const index=select.value||'0';select.replaceChildren(...types.map((x,j)=>new Option(t(...x),j)));select.value=index;
- renderList();panel()
+ renderList();panel();tools();if(cut)clip()
 }
 function renderList(){
  const q=normalize(find.value),lang=/[ء-ي]/.test(q),collate=new Intl.Collator(L.code);
- const options=keys.filter(k=>(!+select.value||type(k)===+select.value)&&(!q||[title(k,true),title(k,false),k,catalog[k][0]].some(s=>normalize(s).includes(q))));
+ const options=keys.filter(k=>(!+select.value||(+select.value===5?processFor(k):type(k)===+select.value))&&(!q||[title(k,true),title(k,false),k,catalog[k][0]].some(s=>normalize(s).includes(q))));
  options.sort((a,b)=>Number(normalize(title(b,lang))===q)-Number(normalize(title(a,lang))===q)||collate.compare(title(a),title(b)));
  list.replaceChildren();list.classList.toggle('searching',!!q);
  for(const k of options){
@@ -55,8 +143,8 @@ function panel(){
  const detail=details[model+'/'+current],system=systems[model].find(x=>x.id===detail?.system);
  const fact=system?description(current,detail.name,system,model)[0]:null;
  const groupLabel=rows.get(current)[2].split('\n')[0];
- const info=molecular?t('Rotate to compare the positions of atoms. Switch colors to distinguish structural groups.','دوّر النموذج لمقارنة مواضع الذرات. بدّل الألوان لتمييز المجموعات البنيوية.'):type(current)===2?t('Reconstructed from serial electron microscopy. Fine boundaries are simplified.','أُعيد بناء السطح من صور مجهر إلكتروني متسلسلة مع تبسيط الحدود الدقيقة.'):type(current)===3?t('A simplified molecular surface derived from structural data.','سطح جزيئي مبسّط مستمد من بيانات البنية.'):t('Schematic model. Sizes and spacing are illustrative.','نموذج توضيحي بأحجام ومسافات تقريبية.');
- id('caption').textContent=t(...types[type(current)])+(molecular?' · '+entry[0]+' · '+L.number(entry[1])+t(' sites',' موقعًا'):type(current)===2?' · H01':'');
+ const info=entry[0]==='density'?t('Electron density surface. View slices to move through the map along its Z axis.','سطح خريطة الكثافة. اختر عرض الشرائح للتنقل عبر الخريطة على المحور الرأسي Z.'):entry[0]==='trace'?t('Estimated nuclear envelope surface with a modeled pore opening.','سطح تقريبي للغلاف النووي مع فتحة مسام ممثّلة بنموذج.'):processFor(current)?t(...explanation(current))+t(' Schematic timing and scale.',' الزمن والمقياس تقريبيان.'):molecular?t('Rotate to compare the positions of atoms. Switch colors to distinguish structural groups.','دوّر النموذج لمقارنة مواضع الذرات. بدّل الألوان لتمييز المجموعات البنيوية.'):type(current)===2?t('Reconstructed from serial electron microscopy. Fine boundaries are simplified.','أُعيد بناء السطح من صور مجهر إلكتروني متسلسلة مع تبسيط الحدود الدقيقة.'):type(current)===3?t('A simplified molecular surface derived from structural data.','سطح جزيئي مبسّط مستمد من بيانات البنية.'):t('Schematic model. Sizes and spacing are illustrative.','نموذج توضيحي بأحجام ومسافات تقريبية.');
+ id('caption').textContent=t(...types[type(current)])+(molecular?' · '+entry[0]+' · '+L.number(entry[1])+t(' sites',' موقعًا'):entry[0]==='density'?' · '+entry[1]:entry[0]==='trace'?' · EMD-6948':type(current)===2?' · H01':'');
  $('h1').textContent=title(current);
  $('section p').textContent=(fact?t(fact,notes[fact]):t('Context: ','السياق: ')+t(groupLabel,dict[groupLabel]||groupLabel))+ ' · '+info;
  const k=selected&&rows.has(selected)?selected:current;
@@ -73,7 +161,10 @@ function panel(){
   const raw=group.children[0].userData.raw,unique=new Set();
   for(let i=6;i<raw.length;i+=8)unique.add(raw[i]);
   const chips=[...unique].map(i=>{const el=document.createElement('span');el.textContent=elements[i];el.style.color='#'+elementColors[i].toString(16).padStart(6,'0');return el});
-  if(chemical)pick.replaceChildren(...chips);else pick.textContent=t('Colored by structural group','التلوين حسب المجموعة البنيوية')
+  if(picked>=0){
+   const p=picked*8;
+   pick.textContent=elements[raw[p+6]]+' · '+t('Site ','الموقع ')+L.number(picked+1)+' · '+t('Group ','المجموعة ')+L.number(raw[p+7]+1)
+  }else if(chemical)pick.replaceChildren(...chips);else pick.textContent=t('Colored by structural group','التلوين حسب المجموعة البنيوية')
  }
  for(const el of list.children)el.setAttribute('aria-pressed',String(current===el.dataset.key))
 }
@@ -83,8 +174,9 @@ function go(k){
  load(k)
 }
 function reset(){
+ if(!group)return;picked=-1;if(type(current)===1)tint();cut=false;play(false);id('depth').value=catalog[current][0]==='density'?catalog[current][2]/2:0;seek(0);clip();
  angle=0;pitch=0;zoom=1;origin.set(0,0,0);toggle(false);selected='';isolated=false;
- for(const m of group?.children||[]){m.visible=true;m.userData.hidden=false;m.material.emissive.set(0)}
+ for(const m of group?.children||[]){m.visible=!m.userData.slice;m.userData.hidden=false;m.material.emissive?.set(0)}
  panel();paint()
 }
 async function load(k){
@@ -98,17 +190,17 @@ async function load(k){
   list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
  }catch(e){console.error(e);tr('busy','Unable to load this model','تعذّر تحميل هذا النموذج')}
 }
-function dispose(g){for(const m of g.children){m.geometry.dispose();m.material.dispose();m.dispose?.()}}
+function dispose(g){for(const m of g.children){m.material.map?.dispose();m.geometry.dispose();m.material.dispose();m.dispose?.()}}
 function choose(key){
  selected=key;isolated=false;
- for(const m of group.children){m.visible=!m.userData.hidden;m.material.emissive.set(m.name===key?0x663415:0)}
+ for(const m of group.children){m.visible=!m.userData.hidden;m.material.emissive?.set(m.name===key?0x663415:0)}
  panel();paint()
 }
 function hit(e){
- if(!group||type(current)===1)return null;
+ if(!group||type(current)===1||catalog[current][0]==='density')return null;
  const b=canvas.getBoundingClientRect();
  ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera);
- const results=ray.intersectObjects(group.children.filter(m=>m.visible),false);
+ const results=ray.intersectObjects(group.children.filter(m=>m.visible),false).filter(r=>!cut||plane.distanceToPoint(r.point)>=0);
  return (results.find(r=>!r.object.material.transparent)||results[0])?.object
 }
 function scale(k){zoom=T.MathUtils.clamp(zoom*k,.02,150);paint()}
@@ -134,7 +226,7 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerleave=()=>id('tip').hidden=true;
 canvas.onpointercancel=e=>pointers.delete(e.pointerId);
-canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(moved<5){const m=hit(e);if(m&&!(isolated&&selected===m.name))choose(m.name,false)}};
+canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(moved<5){if(group&&type(current)===1)return inspectSite(e);const m=hit(e);if(m&&!(isolated&&selected===m.name))choose(m.name,false)}};
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0014))};
 canvas.onkeydown=e=>{const delta={ArrowUp:[0,-.12],ArrowDown:[0,.12],ArrowLeft:[-.12,0],ArrowRight:[.12,0]}[e.key];if(delta)rotate(...delta);if(e.key==='+')scale(1.2);if(e.key==='-')scale(.83);if(e.key==='0')reset()};
@@ -142,7 +234,7 @@ id('turn').onclick=()=>toggle(!turn);id('plus').onclick=()=>scale(1.3);id('minus
 id('reset').onclick=()=>{toggle(false);reset()};id('restore').onclick=reset;
 id('isolate').onclick=()=>{isolated=!isolated;for(const m of group.children)m.visible=!m.userData.hidden&&(!isolated||m.name===selected);panel();paint()};
 id('hide').onclick=()=>{for(const m of group.children)if(m.name===selected)m.userData.hidden=true;choose('');if(!group.children.some(m=>m.visible))reset()};
-id('skin').onclick=()=>{chemical=!chemical;recolor(group.children[0],chemical);panel();paint()};
+id('skin').onclick=()=>{chemical=!chemical;tint();panel();paint()};
 $('.language').onclick=()=>{L.flip();labels()};
 select.onchange=()=>{find.value='';renderList();const k=list.firstElementChild?.dataset.key;if(k)go(k)};
 find.oninput=renderList;find.onkeydown=e=>{if(e.key==='Enter')list.firstElementChild?.click()};

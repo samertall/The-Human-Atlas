@@ -1,3 +1,4 @@
 dist/assets/
 .vercel/
 dist/micro/
+dist/extra/

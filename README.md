@@ -18,6 +18,8 @@ Run bash build.sh to verify the illustrated atlas, translations and all 3D layer
 
 ## Bilingual microscope
 
-Open /micro.html?lang=ar#hemoglobin or /micro.html?lang=en#hemoglobin. The 174 studies include 74 molecular coordinate views, 36 microscopy surfaces, one composite capillary and 63 schematic teaching models. Some coordinate sets are partial or representative traces. See credits.html for sources. These views do not reproduce every simulation, slice or nested detail of the reference site.
+Open /micro.html?lang=ar#hemoglobin or /micro.html?lang=en#hemoglobin. The 358 views include 230 molecular coordinate views, 36 original surface views, one composite capillary, five EM density maps, one fitted pore surface and 85 schematic teaching views. The Simulations filter offers 12 schematic cycles across related entries. Section planes are geometric clips. The five EM density studies include interactive Z slices quantized to 8 bits. Coordinate subsets refer to half-open site ranges in the parent model. Site and group numbers are local display indices. Some coordinate sets are partial or representative traces. See credits.html for sources. These views do not reproduce every simulation, slice or nested detail of the reference site.
 
 Run bash build.sh to unpack the local model archives and validate geometry and bilingual labels with verify-micro.mjs.
+
+Additional data come from the public Human Atlas coordinate exports, including PDB 4UG0, 7VZ4, 2QMJ, 3IFB, 6I7S, 7E20, 7E21, 9ROQ, 3LBX, 8CS9, 8IIA, 3AJO and 7XR4. Density surfaces were interpolated at the supplied contours for EMD-6949, EMD-6950 and EMD-16978 through EMD-16980. The EMD-6948 pore trace is an estimated opening and membrane surface, not the full tomogram. See the bilingual source register for references.

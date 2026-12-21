@@ -3,9 +3,9 @@
 <body><div id="viewer">
 <div id="bar"><a id="back" href="./"><img src="mark.svg" alt=""><span></span></a><a id="bodyLink" href="live.html">3D</a><button class="language" dir="auto"></button></div>
 <main id="stage"><canvas tabindex="0"></canvas><span id="tip" hidden></span><div id="busy" role="status"></div>
-<div id="controls"><button id="minus">−</button><button id="plus">+</button><button id="reset"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg></button><button id="turn"><svg viewBox="0 0 24 24"><path d="M16 12l4 3 3-4M20 15c-4 4-18 3-18-3s14-7 18-3"/></svg></button><button id="skin"></button></div></main>
+<div id="tools"><button id="slice"></button><input id="depth" type="range" min="-55" max="55" value="0" hidden></div><div id="motion" hidden><button id="play"></button><input id="phase" type="range" dir="ltr" min="0" max="1000" value="0"></div><div id="controls"><button id="minus">−</button><button id="plus">+</button><button id="reset"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg></button><button id="turn"><svg viewBox="0 0 24 24"><path d="M16 12l4 3 3-4M20 15c-4 4-18 3-18-3s14-7 18-3"/></svg></button><button id="skin"></button></div></main>
 <aside><select id="systems"></select><input type="search" id="find" autocomplete="off"><div id="list"></div>
 <section><small id="caption"></small><h1></h1><div id="pick"></div><p></p><div id="actions"><button id="isolate"></button><button id="hide"></button><button id="restore"></button></div>
-<a id="read"></a></section></aside>
+<div id="related"></div><a id="read"></a></section></aside>
 <footer><span id="guideText"></span><a id="credits"></a></footer>
 </div><script type="module" src="microscope.js"></script></body></html>

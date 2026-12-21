@@ -3,8 +3,8 @@ const tau=2*Math.PI,cos=Math.cos,sin=Math.sin,V=T.Vector3;
 const palette=[0x51c9c6,0xf5bd79,0xb5a3fa,0xe4716f,0x87b9f6,0xd272ac,0xe4d8ad,0x85d79f];
 export const elements=['C','N','O','S','P','H','Fe','Zn','Mg','Ca','Na','Cl','K','F','•'];
 export const colors=[0x9cb9cc,0x4984ff,0xf04c45,0xffda45,0xff9134,0xfaffff,0xe68038,0xaf9be0,0x85e385,0x56e85a,0xa472dc,0x7ae059,0xcc7fff,0xa8ef99,0xe8a3bd];
-async function bytes(file){
- const r=await fetch('micro/'+file);
+async function bytes(file,dir='micro'){
+ const r=await fetch(dir+'/'+file);
  if(!r.ok)throw Error(file);
  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 }
@@ -15,8 +15,26 @@ export function recolor(obj,chemical){
  for(let i=0;i<obj.count;i++)obj.setColorAt(i,c.set(chemical?colors[raw[i*8+6]]:palette[raw[i*8+7]%palette.length]));
  obj.instanceColor.needsUpdate=true
 }
-async function molecule(key,entry){
- const b=await bytes(key+'.mol'),raw=new Uint8Array(b),dv=new DataView(b),count=b.byteLength/8;
+let lastSource,lastBuffer;
+async function molecule(key,entry,catalog){
+ const source=entry[3]||key;
+ if(source!==lastSource){
+  const fetched=await bytes(source+'.mol',catalog[source][5]);
+  lastSource=source;lastBuffer=fetched
+ }
+ let b=lastBuffer;
+ if(entry[4]){
+  const ranges=entry[4],subset=new Uint8Array(entry[1]*8);
+  let offset=0;
+  for(let i=0;i<ranges.length;i+=2){
+   const start=ranges[i]*8,end=ranges[i+1]*8;
+   subset.set(new Uint8Array(b,start,end-start),offset);offset+=end-start
+  }
+  if(offset!==subset.length)throw Error(key);
+  b=subset.buffer
+ }
+
+ const raw=new Uint8Array(b),dv=new DataView(b),count=b.byteLength/8;
  const mesh=new T.InstancedMesh(new T.IcosahedronGeometry(1,count>85000?0:count>5000?1:count>500?2:3),mat(0xffffff),count);
  const m=new T.Matrix4();
  for(let i=0;i<count;i++){
@@ -25,19 +43,37 @@ async function molecule(key,entry){
  }
  mesh.name=key;mesh.userData.raw=raw;recolor(mesh,true);return mesh
 }
-async function surface(key,j,ghost){
- const b=await bytes(key+'.mesh'),n=new DataView(b).getUint32(0,true),bounds=new Float32Array(b,4,6),v=new Uint16Array(b,28,3*n);
+async function surface(key,j,ghost,dir){
+ const b=await bytes(key+'.mesh',dir),n=new DataView(b).getUint32(0,true),bounds=new Float32Array(b,4,6),v=new Uint16Array(b,28,3*n);
  const g=new T.BufferGeometry(),coords=Float32Array.from(v,(x,i)=>bounds[i%3]+x/65535*bounds[i%3+3]);
  g.setAttribute('position',new T.BufferAttribute(coords,3));g.setIndex(new T.BufferAttribute(new Uint16Array(b,28+6*n),1));g.computeVertexNormals();
  const obj=new T.Mesh(g,mat(palette[j%8],ghost?.18:1));obj.name=key;return obj
 }
 export async function specimen(key,catalog){
  const group=new T.Group(),entry=catalog[key];
- if(entry[0]==='illustration')draw(key,group);
+ if(['density','trace'].includes(entry[0])){
+  const mesh=await surface(key,0,false,'extra');group.add(mesh);
+  if(entry[0]==='density'){
+   const n=entry[2],voxels=new Uint8Array(await bytes(key+'.vol','extra'));
+   if(voxels.length!==n**3)throw Error(key);
+   const tex=new T.DataTexture(new Uint8Array(n*n*4),n,n);
+   tex.magFilter=T.LinearFilter;
+   const plane=new T.Mesh(new T.PlaneGeometry(n,n),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));
+   plane.name=key;plane.position.setScalar((n-1)/2);
+   plane.userData.slice=i=>{
+    for(let j=0;j<n*n;j++){
+     const v=voxels[i*n*n+j],b=tex.image.data;
+     b[j*4]=v;b[j*4+1]=v;b[j*4+2]=v;b[j*4+3]=255
+    }
+    tex.needsUpdate=true;plane.position.z=i
+   };
+   plane.userData.slice(n/2);group.add(plane);plane.visible=false
+  }
+ }else if(entry[0]==='illustration')draw(key,group);
  else if(entry[0]==='H01-group'){
   const layers=['h01-basal-lamina','h01-endothelium','h01-pericyte','h01-lumen','h01-endothelial-nucleus','h01-pericyte-nucleus','h01-endothelial-mito','h01-pericyte-mito'];
   group.add(...await Promise.all(layers.map((x,j)=>surface(x,j,j<3))))
- }else if(entry.length===3)group.add(await molecule(key,entry));
+ }else if(entry.length>=3)group.add(await molecule(key,entry,catalog));
  else group.add(await surface(key,0,false));
  const box=new T.Box3().setFromObject(group),center=box.getCenter(new V()),extent=box.getSize(new V());
  group.scale.setScalar(1/Math.max(extent.x,extent.y,extent.z));group.position.copy(center).multiplyScalar(-group.scale.x);
@@ -67,7 +103,7 @@ function draw(k,root){
   for(let i=0;i<num;i++){const a=rand()*tau,y=rand()*1.8-.9,h=Math.sqrt(1-y*y)*.85;ball(id,h*cos(a),y,h*sin(a),r,r,r,c)}
  }
  if(k==='erythrocyte'||k==='red-membrane'){redcell(0,0,0).name=k;return}
- if(k==='capillary'||k==='capillary-wall'||k==='plasma'){
+ if(k==='endothelial-shear'||k==='capillary'||k==='capillary-wall'||k==='plasma'){
   const o=add('capillary-wall',new T.CylinderGeometry(.79,.79,4,40,1,true),pink,0,0,0,.29);o.rotation.z=Math.PI/2;
   for(let i=-1;i<2;i++)redcell(i*1.23,.06*i,0,.6).rotation.z=1.15;
   for(let i=0;i<8;i++)ball('endothelial-cell',-1.75+i*.5,.78*cos(i*2),.78*sin(i*2),.28,.07,.08,purple);return
@@ -79,9 +115,51 @@ function draw(k,root){
    path('crista',[[-.095,s*h,0],[-.08,-.48*s*h,.1],[0,-.62*s*h,.1],[.09,-.48*s*h,.1],[.095,s*h,0]],.042,gold).position.x=i*.248
   }return
  }
- if(k==='nuclear-pore'){
-  for(let i=0;i<8;i++){const a=i*tau/8;for(let z of [-.19,.19])ball(k,.72*cos(a),.72*sin(a),z,.29,.28,.15,gold);
-  line(k,[.72*cos(a),.72*sin(a),-.21],[.72*cos(a),.72*sin(a),.21],.11,aqua)}
+ if(['bronchial-motile-cilia','nasal-cilia','ependymal-cilia'].includes(k)){
+  for(let i=-5;i<=5;i++){
+   ball(k,i*.32,-.65,0,.162,.39,.34,blue,.7);
+   for(let j=-1;j<=1;j++){
+    const x=i*.32+j*.097;
+    const o=path(k,[[x,-.3,j*.12],[x,.2,j*.12],[x,.6,j*.12],[x,.89,j*.12]],.029,aqua);
+    o.userData.wave=i*.69+j*.23
+   }
+  }return
+ }
+ if(['exocytosis','surfactant-release','lamellar-body'].includes(k)){
+  const insulin=k==='exocytosis',cargo=insulin?'insulin':'surfactant',shell=insulin?'insulin-granule':'lamellar-body';
+  for(let s of [-1,1])for(let i=0;i<12;i++)ball(k,s*(.25+.12*i),0,0,.065,.09,.19,blue);
+  ball(shell,0,-.82,0,.42,.42,.42,gold,.37).userData.carrier=true;
+  if(!insulin)for(let i=1;i<=5;i++)ring(shell,0,-.82,0,i*.069,.017,pink).userData.carrier=true;
+  for(let i=0;i<40;i++)ball(cargo,rand()*.48-.24,-.82+rand()*.42-.21,rand()*.42-.21,.037,.037,.037,aqua).userData.release=i/40;
+  return
+ }
+ if(['endocytic-carrier','endothelial-microtubule'].includes(k)){
+  for(let i=-12;i<=12;i++)for(let j=0;j<8;j++){
+   const a=j*tau/8;
+   ball('endothelial-microtubule',i*.13,-.54+.16*cos(a),.16*sin(a),.068,.066,.066,i%2?purple:blue)
+  }
+  ball('endocytic-carrier',0,.08,0,.43,.43,.43,aqua,.4);
+  for(let i=0;i<17;i++)ball('albumin',rand()*.46-.23,rand()*.4-.12,rand()*.42-.21,.075,.044,.055,gold);
+  return
+ }
+ if(['cardiac-dyad','calcium-spark'].includes(k)){
+  line('t-tubule',[-1.26,.52,0],[1.26,.52,0],.24,blue);
+  ball('sarcoplasmic-reticulum',0,-.48,0,1.38,.47,.55,pink,.54);
+  for(let j=-2;j<=2;j++)for(let i of [-1,1])for(let z of [-1,1])
+   ball('cardiac-ryr2',j*.31+i*.064,.06-j*j*.016,z*.064,.068,.105,.068,gold);
+  for(let i=0;i<58;i++)ball('calcium-spark',rand()*1.3-.65,-.26+rand()*.15,rand()*.35-.175,.025,.025,.025,aqua).userData.ion=rand();
+  return
+ }
+ if(['nuclear-pore','pore-basket','pore-filaments','pore-cargo'].includes(k)){
+  ball('pore-cargo',0,0,.95,.21,.17,.19,pink);
+  ring('pore-basket',0,-.01,-.98,.39,.042,blue);
+  for(let j=0;j<8;j++){
+   const a=tau*j/8,x=cos(a),y=sin(a);
+   line('pore-basket',[.7*x,.7*y,-.19],[.39*x,.39*y,-.98],.029,aqua);
+   path('pore-filaments',[[.7*x,.7*y,.19],[.83*x,.83*y,.48],[.71*x,.71*y,.92]],.026,blue)
+  }
+  for(let i=0;i<8;i++){const a=i*tau/8;for(let z of [-.19,.19])ball('nuclear-pore',.72*cos(a),.72*sin(a),z,.29,.28,.15,gold);
+  line('nuclear-pore',[.72*cos(a),.72*sin(a),-.21],[.72*cos(a),.72*sin(a),.21],.11,aqua)}
   return
  }
  if(k==='chromatin'){
@@ -131,7 +209,20 @@ function draw(k,root){
    if(k==='schwann-cell')ball('nucleus',x,.29,0,.24,.1,.11,purple)
   }return
  }
- if(['cortical-synapse','synaptic-cleft','axon-bouton'].includes(k)){
+ if(['axonal-transport','transport-vesicle'].includes(k)){
+  for(let i=0;i<22;i++)for(let j=0;j<10;j++){
+   let a=j*tau/10;
+   ball(i%2?'tubulin-beta':'tubulin-alpha',-2.1+i*.2,-.65+.32*cos(a),.32*sin(a),.103,.105,.105,i%2?blue:aqua)
+  }
+  ball('transport-vesicle',0,.81,0,.48,.48,.48,gold,.8);
+  line('kinesin',[0,.34,0],[0,.035,0],.05,pink);
+  for(let side of [-1,1]){
+   ball('kinesin',side*.1,-.142,0,.095,.087,.1,pink).userData.foot=side;
+   line('kinesin-linker',[0,.035,0],[side*.1,-.142,0],.035,pink).userData.arm=side
+  }
+  return
+ }
+ if(['glutamate-release','cortical-synapse','synaptic-cleft','axon-bouton'].includes(k)){
   ball('axon-bouton',0,.6,0,.87,.68,.75,gold,.38);ball('basal-dendrite',0,-.58,0,1.16,.39,.77,blue);
   for(let i=0;i<22;i++)ball('synaptic-vesicle',rand()-.5,.15+rand()*.65,rand()*.7-.35,.093,.093,.093,pink);
   for(let i=0;i<20;i++)ball('glutamate',rand()-.5,-.12,rand()*.58,.023,.023,.023,aqua);return
@@ -162,10 +253,10 @@ function draw(k,root){
   const repeats=k==='sarcomere'?1:3;
   for(let i=0;i<repeats;i++){
    const x=i*2.5;
-   for(let s of [-1,1])line('alpha-actinin',[x+1.22*s,-.72,0],[x+1.22*s,.72,0],.046,gold);
+   for(let s of [-1,1])line('alpha-actinin',[x+1.22*s,-.72,0],[x+1.22*s,.72,0],.046,gold).userData.slide=[i,s];
    for(let j=-3;j<=3;j++){
-    let y=j*.2;line('thick-filament',[x-.75,y,0],[x+.75,y,0],.055,pink);
-    for(let s of [-1,1])line('actin',[x+1.22*s,y+.09,0],[x+.22*s,y+.09,0],.025,aqua)
+    let y=j*.2;line('thick-filament',[x-.75,y,0],[x+.75,y,0],.055,pink).userData.slide=[i,0];
+    for(let s of [-1,1])line('actin',[x+1.22*s,y+.09,0],[x+.22*s,y+.09,0],.025,aqua).userData.slide=[i,s]
    }
   }return
  }
