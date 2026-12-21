@@ -1,0 +1,105 @@
+/* Mirror controls only. Patient orientation and illustration coordinates are fixed. */
+:root{--arabic:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+button.language,.tools button.language{font:500 .94rem/1.4 SourceSans,var(--arabic);letter-spacing:0;border-radius:25px;min-width:74px;width:auto;height:35px;padding:0 12px;justify-content:center;gap:6px;border:1px solid #f1c9b139;background:#12141b99;color:var(--accent);white-space:nowrap}
+button.language:lang(ar){font-family:var(--arabic);font-size:.91rem}
+button.language:hover{background:#f1c9b116;color:white;border-color:#f1c9b199}
+.tools .language{margin-inline-end:6px}
+.resultTop{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 5px}
+.resultTop #searchStatus{padding:0}
+.resultTop button.language{background:none;border:0;min-width:auto;height:31px;font-size:.88rem;padding:3px 5px}
+.context{display:grid;gap:12px}
+.context div{display:grid;gap:2px;justify-items:start;font-size:1rem}
+.context small{font-size:.83rem;color:var(--muted)}
+.context button{color:var(--accent);text-align:start}
+.contextNote{margin-top:14px}
+.contextNote summary{display:inline-flex;align-items:center;gap:5px;font-size:.94rem}
+.contextNote p{margin-top:10px}
+a.cta{display:flex;align-items:center;text-decoration:none}
+a.cta:hover,.context button:hover{text-decoration:underline}
+.guideLang{color:#c8c9ce;font-size:.9rem;padding:12px 0 4px;border-top:1px solid var(--border)}
+kbd{direction:ltr;unicode-bidi:isolate}
+html[dir=rtl]{--serif:var(--arabic)}
+:dir(rtl):is(html,body),html[dir=rtl] :is(button:not(.language),h1,h2,h3,summary,.label,.eyebrow,nav,.card,.result,.compact,small,#searchStatus,#hint,#guide,p,input,.cta,.sex,#hoverLabel){font-family:var(--arabic);letter-spacing:normal;line-height:1.65}
+html[dir=rtl] :is(button,.result,.cta,.scrollList button,.chip){text-align:right}
+html[dir=rtl] :is(.result,.scrollList button,.card p,.context div,#guide){font-size:.975rem}
+html[dir=rtl] .result small,html[dir=rtl] .scrollList small{font-size:.82rem}
+html[dir=rtl] #guide dl{grid-template-columns:65px 1fr}
+html[dir=rtl] #guide h2{font-size:1.46rem;padding-inline-end:22px}
+html[dir=rtl] #guide .round{right:auto;left:13px}
+html[dir=rtl] :is(.brand,nav h2,.card h1,#splash h1){font-weight:550;line-height:1.45}
+html[dir=rtl] .brand{font-size:clamp(1.25rem,1.64vw,1.76rem)}
+html[dir=rtl] .sex{margin-left:0;margin-right:22px}
+html[dir=rtl] .sex:before{margin:0 0 0 5px}
+html[dir=rtl] #search{padding-inline:15px 12px;margin-right:0;margin-left:6px}
+html[dir=rtl] #search kbd,html[dir=rtl] .navHead .fold{margin-left:0;margin-right:auto}
+html[dir=rtl] :is(.result svg,.chip svg:first-child:not(:last-child),.navHead button svg,button.cta svg){scale:-1 1}
+html[dir=rtl] :is(.eyebrow,nav summary,.label,#searchStatus){font-weight:600;font-size:.85rem}
+html[dir=rtl] #zoom{right:auto;left:var(--gutter);direction:ltr}
+html[dir=rtl] .searchForm{padding:0 21px 0 13px}
+html[dir=rtl] #query:placeholder-shown{direction:rtl}
+html[dir=rtl] nav{right:calc(var(--gutter) - 11px);left:auto;width:clamp(224px,18vw,275px)}
+html[dir=rtl] .home nav{width:clamp(246px,18vw,308px)}
+html[dir=rtl] .navHead{padding:0 11px 0 4px}
+html[dir=rtl] .scrollList{padding:0 0 3px 2px}
+html[dir=rtl] .scrollList button span{padding-top:0}
+html[dir=rtl] .scrollList button{padding:6px 11px;line-height:1.56}
+html[dir=rtl] .home .scrollList button{padding-block:0;gap:11px}
+html[dir=rtl] .system #plate{left:calc(50% + 3.4vw)}
+html[dir=rtl] .compact{left:auto;right:var(--gutter)}
+html[dir=rtl] :is(.card,.cardButton){right:auto;left:var(--gutter)}
+html[dir=rtl] .card{padding:14px 16px 16px 5px}
+html[dir=rtl] .cardHead .round{margin-right:0;margin-left:-4px}
+html[dir=rtl] .card h1{font-size:clamp(2rem,2.7vw,2.9rem);margin-bottom:14px}
+html[dir=rtl] .card h1.long{font-size:clamp(1.76rem,2.25vw,2.3rem)}
+html[dir=rtl] .card p{line-height:1.9}
+html[dir=rtl] .card h1 small{font-size:.895rem}
+html[dir=rtl] .moreInfo{margin-top:14px}
+html[dir=rtl] .moreInfo a{line-height:1.6}
+html[dir=rtl] .moreInfo summary{font-size:.9rem}
+html[dir=rtl] :is(.browse,.parentLink){font-size:.9rem}
+html[dir=rtl] .cardHead{margin-bottom:9px}
+html[dir=rtl] #hoverLabel{max-width:min(320px,90vw)}
+@media(max-width:1100px){
+ html[dir=rtl] .card{padding-right:8px}
+ html[dir=rtl] nav{width:215px}
+}
+@media(max-width:900px),(max-height:520px){
+ .tools button.language{min-width:65px;padding-inline:10px;font-size:.88rem}
+ html[dir=rtl] #search{padding:0;margin:0}
+ html[dir=rtl] .sex{margin:0}
+ html[dir=rtl] .sex:before{margin:0}
+ html[dir=rtl] .system #plate{left:50%}
+ html[dir=rtl] :is(nav,.home nav){right:12px;left:auto;width:min(294px,calc(100vw - 24px))}
+ html[dir=rtl] #hint{left:auto;right:var(--gutter)}
+ html[dir=rtl] .card{left:auto;right:14px;padding:10px 17px 14px}
+ html[dir=rtl] .cardHead{margin-bottom:3px}
+ html[dir=rtl] .card h1,html[dir=rtl] .card h1.long{font-size:1.47rem;margin:0 0 7px}
+ html[dir=rtl] .card p{font-size:.948rem;line-height:1.65}
+ html[dir=rtl] .card h1 small{margin-top:1px}
+ html[dir=rtl] .card .moreInfo{margin-top:6px}
+ html[dir=rtl] .card{max-height:37dvh}
+ html[dir=rtl] .card:has(details[open]){max-height:58dvh}
+}
+@media(max-width:600px){
+ .brand,html[dir=rtl] .brand{font-size:1.15rem;gap:7px}
+ .brand img{width:20px;height:20px}
+ .tools button.language{height:31px;min-width:60px;font-size:.84rem;padding-inline:10px}
+ .tools .language{margin-inline-end:3px}
+ html[dir=rtl] #hint:after{content:"المس جزءًا لاستكشافه";font-size:.84rem}
+ .tools button,#search{width:33px}
+}
+@media(max-width:900px) and (orientation:portrait){html[dir=rtl] #hint:after{content:"المس جزءًا لاستكشافه"}}
+@media(max-width:395px){
+ .brand,html[dir=rtl] .brand{font-size:1.06rem}
+ .tools button,#search{width:31px}
+ .tools button.language{min-width:54px;padding-inline:8px}
+ .tools button svg{width:17px}
+}
+@media(max-width:356px){
+ .brand,html[dir=rtl] .brand{font-size:1.02rem}
+ .tools .language{position:absolute;inset-inline-end:3px;top:38px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ html[dir=rtl] .card{left:12px;right:auto;max-height:calc(100dvh - 123px)}
+ html[dir=rtl] #atlas.system.hasCard #plate,html[dir=rtl] #atlas.detail.hasCard #plate{left:57%}
+}

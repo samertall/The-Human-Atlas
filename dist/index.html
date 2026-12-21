@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040509">
+<script src="language.js"></script>
+<title>The Human Atlas</title>
+<meta name="description" content="Explore the human body through illustrated anatomical systems, structures, cells and molecules.">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SourceSans3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="bilingual.css">
+<script type="module" src="atlas.js"></script>
+</head>
+<body>
+<main id="atlas">
+  <div id="field" role="group" aria-label="Anatomy illustration">
+    <div id="plate"></div><div id="hoverLabel" hidden></div>
+  </div>
+  <header>
+    <div class="mast">
+      <button class="brand" aria-label="The Human Atlas, whole body" title="Return to the whole body" data-do="home"><img alt="" src="mark.svg"><span>The Human Atlas</span></button>
+      <div class="sex" role="group" aria-label="Adult reference body">
+        <button data-model="standard" aria-pressed="true">Male</button>
+        <button data-model="female" aria-pressed="false">Female</button>
+      </div>
+    </div>
+    <div class="tools">
+      <button data-do="language" class="language" lang="ar" dir="auto" title="التبديل إلى العربية">العربية</button>
+      <button id="search" data-do="search" aria-label="Search anatomy" aria-haspopup="dialog"><span data-icon="search"></span><span class="searchname">Search anatomy</span><kbd>Ctrl K</kbd></button>
+      <button data-icon="help" data-do="help" aria-label="How to explore" title="How to explore"></button>
+      <button data-icon="screen" data-do="screen" aria-label="Full screen" title="Full screen"></button>
+    </div>
+  </header>
+  <div id="navHost"></div>
+  <div id="cardHost"></div>
+  <div id="hint">Click a part to explore <span>·</span> Zoom in for a closer look</div>
+  <div id="zoom">
+    <div class="zoomGroup">
+      <button data-icon="minus" aria-label="Zoom out" title="Zoom out" data-do="out" disabled></button>
+      <button data-icon="plus" aria-label="Zoom in" title="Zoom in" data-do="in"></button>
+    </div>
+    <button data-icon="reset" title="Recenter this view" aria-label="Recenter this view" data-do="reset"></button>
+  </div>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+</main>
+<dialog id="finder" aria-label="Search anatomy">
+  <div class="searchForm">
+    <span data-icon="search"></span>
+    <input id="query" dir="auto" type="search" placeholder="Search anatomy" aria-label="Search anatomy" autocomplete="off" spellcheck="false" autofocus>
+    <button data-icon="close" class="round" aria-label="Close search" data-do="close"></button>
+  </div>
+  <div class="resultTop"><div id="searchStatus" class="eyebrow" role="status"></div><button class="language" data-do="language" dir="auto">العربية</button></div>
+  <div id="results"></div>
+</dialog>
+<dialog id="guide" aria-labelledby="howTitle">
+  <button data-icon="close" class="round" aria-label="Close help" data-do="close"></button>
+  <h2 id="howTitle">How to explore</h2>
+  <p>Choose a system, then select a structure on the body or in the list to see it up close.</p>
+  <dl>
+    <dt>Zoom</dt><dd>Pinch, turn the mouse wheel, or use the + and − buttons.</dd>
+    <dt>Move</dt><dd>Drag a magnified illustration to bring another area into view.</dd>
+    <dt>Search</dt><dd><span>Press</span> <kbd>/</kbd> <span>or</span> <kbd id="helpKey">Ctrl K</kbd> <span>to search both reference bodies.</span></dd>
+    <dt>Back</dt><dd>Use Backspace for the previous view. Select the Atlas title to return to the whole body.</dd>
+  </dl>
+  <p class="guideLang">Switch languages in the top bar. Search in English or Arabic in either language.</p>
+  <a id="originalLink" href="live.html#body">Open the original viewer (English) <span data-icon="external"></span></a>
+  <a href="credits.html" target="_blank" rel="noopener">Sources and credits <span data-icon="external"></span></a>
+</dialog>
+<div id="splash"><img src="mark.svg" alt=""><h1>The Human Atlas</h1><p>Preparing the anatomy</p><a href="live.html#body">Open original viewer (English)</a></div>
+<noscript><p>Enable JavaScript to explore the human body.<br><span lang="ar" dir="rtl">فعّل جافاسكربت لاستكشاف جسم الإنسان.</span></p></noscript>
+<script src="interface.js"></script>
+</body>
+</html>

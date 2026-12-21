@@ -1,6 +1,6 @@
 # The Human Atlas
 
-This is a static illustrated reader and an optional full live view. The local entry point is dist/index.html. Serve dist as the document root over HTTP. There is no build step, package manager, database, or key.
+This is a static illustrated reader and an optional full live view. The local entry point is dist/index.html. Serve dist as the document root over HTTP. Before serving, run `bash build.sh` with Node 22 or newer and tar available. This extracts the numbered media archive into dist/assets and runs both verification scripts. Vercel runs this step automatically using vercel.json. No API keys are required.
 
 The saved reader uses the artwork and register published at https://the-human-atlas.openai.chatgpt.site/ on the December 17, 2026 credits page. See dist/credits.html for creator and license links. The local code, anatomy summaries, and hit regions have been written for this reader. Check rights to third-party material before redistributing it.
 

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="language.js"></script>
+<meta name="theme-color" content="#040509"><title>The Human Atlas</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="bilingual.css">
+<style>
+html,body{width:100%;height:100%;margin:0}
+body{display:flex;flex-direction:column;isolation:isolate}
+iframe{position:relative;width:100%;flex:1;min-height:0;border:none;background:#040509}
+#message{position:absolute;inset:60px 0 0;display:grid;justify-items:center;align-content:center;text-align:center;z-index:-1;padding:20px}
+#message h1{font-size:1.7rem;font-family:var(--serif);margin:18px 0 0}
+#message p{max-width:400px}
+aside{display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:.95rem;min-height:54px;padding:8px clamp(12px,2vw,36px);background:#0c1016;border-bottom:1px solid var(--border)}
+a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap}
+a:hover{text-decoration:underline}
+aside img{width:20px}
+#launch{font-size:.87rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-inline-end:auto}
+#direct{font-size:.88rem}
+@media(max-width:670px){aside{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;font-size:.87rem}#launch{grid-row:2;grid-column:1/-1;max-width:94vw;font-size:.81rem}#direct{font-size:.82rem}}
+</style></head>
+<body>
+<div id="message"><img src="mark.svg" alt="" width="42"><h1></h1><p></p></div>
+<aside>
+ <a id="saved" href="./"><img src="mark.svg" alt=""><span></span></a>
+ <span id="launch"></span>
+ <a id="direct" href="https://the-human-atlas.openai.chatgpt.site/#body" rel="noreferrer noopener" target="_blank"></a>
+ <button class="language" dir="auto"></button>
+</aside>
+<script type="module">
+const L=window.atlasLanguage,t=L.text,el=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search),ref=params.get('model')==='female'?'female':'standard';
+const id=/^#[a-zA-Z0-9_-]+$/.test(location.hash)?location.hash.slice(1):'body';
+const original=new URL((ref==='female'?'?model=female':'')+'#'+id,'https://the-human-atlas.openai.chatgpt.site/');
+const frame=document.createElement('iframe');
+frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer';
+el('#direct').href=original.href;
+let label='',labelAr='',failed=false;
+function update(){
+ L.switches();
+ document.title=el('#message h1').textContent=t('The Human Atlas','أطلس جسم الإنسان');
+ frame.title=t('The Human Atlas · original interactive viewer in English','أطلس جسم الإنسان · العارض التفاعلي الأصلي باللغة الإنجليزية');
+ el('#message p').textContent=failed?t('The live atlas needs an internet connection. Return to the bilingual atlas to continue.','يتطلب العارض الأصلي اتصالًا بالإنترنت. يمكنك العودة إلى الأطلس ثنائي اللغة.'):t('Connecting to the live atlas…','جارٍ الاتصال بالعارض الأصلي…');
+ el('#saved').href='./'+L.path(ref,id);
+ el('#saved span').textContent=t('Back to atlas','العودة إلى الأطلس');
+ el('#direct').textContent=t('Open original ↗','فتح الأصل ↗');
+ el('#launch').textContent=t('English viewer','العارض بالإنجليزية')+(label?t(' · Opened at '+label,' · بداية العرض عند '+labelAr):'');
+}
+el('.language').onclick=()=>{L.flip();update()};
+update();
+function fallback(){failed=true;update()}
+const timeout=setTimeout(fallback,12000);
+frame.addEventListener('load',()=>{clearTimeout(timeout);failed=false;update()});
+frame.addEventListener('error',fallback);window.addEventListener('offline',fallback);
+window.addEventListener('online',()=>{if(failed)location.reload()});
+if(navigator.onLine){frame.src=original.href;document.body.append(frame)}else fallback();
+if(id!=='body'){
+ const [index,systems,ar]=await Promise.all(['index','systems','arabic'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));
+ label=index[ref].find(r=>r[0]===id)?.[1]||systems[ref].find(s=>s.id===id)?.label||'';
+ labelAr=ar[label]||label;update()
+}
+</script></body></html>

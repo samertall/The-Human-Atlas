@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="language.js"></script><title>Sources and credits · The Human Atlas</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="bilingual.css"><style>
+html,body{overflow:visible;background:#080a0e;overscroll-behavior:auto;line-height:1.56}
+body{max-width:1140px;margin:auto;padding:55px 48px 120px;font-size:1.045rem}
+h1,h2,h3{font-family:var(--serif);font-weight:408;letter-spacing:-.033em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(2.85rem,6.4vw,5.4rem);margin:32px 0 20px}
+h2{font-size:clamp(2rem,3.3vw,3.2rem);margin:0 0 24px}
+h3{font-size:1.55rem;margin:0 0 10px;letter-spacing:-.018em}
+p{max-width:760px;color:#d0d2d7;margin:.3rem 0 .94rem}
+a{color:#efcbb5;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}
+.brand{justify-content:flex-start;width:max-content;color:#f7f4ed;text-decoration:none}
+.split{margin-top:58px;display:grid;grid-template-columns:23% 1fr;gap:7%}
+#toc{position:sticky;top:36px;align-self:start;display:grid;gap:12px;max-height:calc(100dvh - 72px);overflow:auto}
+#toc a{font-size:1rem;line-height:1.35;text-decoration:none;color:#e5e4e1}
+#toc a:hover{color:#f1c9b1;text-decoration:underline}
+section{scroll-margin-top:32px;margin-bottom:56px}
+article{border-top:1px solid #ffffff20;padding:24px 0;scroll-margin-top:32px}
+article p{font-size:.975rem}
+.links{display:flex;gap:9px 19px;flex-wrap:wrap;font-size:.966rem}
+.close{font-size:.905rem;margin:17px 0 0}
+@media(max-width:740px){body{padding:30px 21px 80px}.split{display:block;margin-top:36px}#toc{position:static;margin-bottom:40px}}
+#creditsBar{display:flex;justify-content:space-between;align-items:center;gap:15px}
+html[dir=rtl] #top{line-height:1.75}
+html[dir=rtl] #top :is(h1,h2,h3){font-weight:550;line-height:1.5}
+html[dir=rtl] #top h1{font-size:clamp(2.2rem,5vw,4.3rem)}
+html[dir=rtl] #top h2{font-size:clamp(1.52rem,2.9vw,2.55rem)}
+html[dir=rtl] #top h3{font-size:1.24rem}
+html[dir=rtl] #toc a{line-height:1.6}
+#top p[lang=en]{direction:ltr;text-align:left;font-family:SourceSans,sans-serif}
+#top .links a{unicode-bidi:isolate}
+#top .split{grid-template-columns:23% minmax(0,1fr)}
+#top article{overflow-wrap:anywhere}
+</style>
+</head>
+<body id="top">
+<div id="creditsBar"><a class="brand" href="./#body"><img src="mark.svg" alt="">The Human Atlas</a><button class="language" dir="auto"></button></div>
+<h1>Sources and credits</h1>
+<p>This independent reader uses anatomical illustrations, motion recordings, navigation artwork and a structure index from <a href="https://the-human-atlas.openai.chatgpt.site/#body">The Human Atlas</a>. The illustrations and recordings are unchanged. The interface, interactive regions, search and explanations have been rebuilt. The original English viewer and additional studies load from the original site. The bilingual edition preserves scientific identifiers, author credits and legal attributions.</p>
+<p>Each source has its own terms. The original <a href="https://the-human-atlas.openai.chatgpt.site/credits.html">credits and licenses</a> document how the Atlas authors assembled the illustrations, including which studies use separate reference specimens. The register below follows the December 17, 2026 edition.</p>
+<p>This is an educational reference. It does not provide a diagnosis or personal medical advice.</p>
+<div class="split"><div id="toc" role="navigation" aria-label="Contents"></div>
+<div id="sources"><section id="reading"><h2>Further reading</h2>
+<article><h3>Human anatomy and physiology</h3>
+<p>The explanatory notes summarize the functions and relationships of structures shown in the atlas. For additional context, see these anatomy references and the sources attached to individual views.</p>
+<div class="links"><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-2-structural-organization-of-the-human-body">OpenStax · Anatomy and Physiology 2e</a><a href="https://my.clevelandclinic.org/health/body/human-body-anatomy">Cleveland Clinic · The Human Body</a><a href="https://my.clevelandclinic.org/health/body/organs-in-the-body">Organs</a></div>
+</article>
+</section></div></div>
+<script type="module">
+const L=window.atlasLanguage,t=L.text;
+L.switches();
+document.querySelector('.language').addEventListener('click',()=>{
+ const next=new URL(location.href);
+ next.searchParams.set('lang',L.arabic?'en':'ar');
+ location.assign(next.href);
+});
+document.querySelector('.brand').href='./?lang='+L.code+'#body';
+if(L.arabic){
+ document.title='المصادر وحقوق النشر · أطلس جسم الإنسان';
+ document.querySelector('.brand').lastChild.nodeValue='أطلس جسم الإنسان';
+ document.querySelector('h1').textContent='المصادر وحقوق النشر';
+ const intro=document.querySelectorAll('#top>p');
+ intro[0].innerHTML='تستخدم هذه النسخة المستقلة الرسوم التشريحية وتسجيلات الحركة وأيقونات التنقل وفهرس التراكيب من <a href="https://the-human-atlas.openai.chatgpt.site/#body">أطلس جسم الإنسان</a>. بقيت الرسوم والتسجيلات كما هي. وأُعيد بناء الواجهة والمناطق التفاعلية والبحث والشروح بالعربية والإنجليزية. يعمل العارض الأصلي باللغة الإنجليزية على موقعه الخاص.';
+ intro[1].innerHTML='لكل مصدر شروطه الخاصة. يوضّح <a href="https://the-human-atlas.openai.chatgpt.site/credits.html">سجل المصادر والتراخيص الأصلي</a> طريقة إعداد الرسوم والدراسات التي تستند إلى عينات مرجعية منفصلة. يتبع السجل أدناه إصدار 17 ديسمبر 2026. حُفظت أسماء المؤلفين ومعرّفات الدراسات ونصوص نسب الأعمال بصيغها الأصلية.';
+ intro[2].textContent='هذا مرجع تعليمي. لا يقدّم تشخيصًا أو مشورة طبية شخصية.';
+ document.querySelector('#reading h2').textContent='قراءات إضافية';
+ document.querySelector('#reading h3').textContent='تشريح الإنسان ووظائف الأعضاء';
+ document.querySelector('#reading p').textContent='تلخّص الشروح وظائف التراكيب المعروضة في الأطلس وعلاقاتها ببعضها. للمزيد من التفاصيل، راجع هذه المراجع والمصادر المرفقة بكل رسم.';
+ document.querySelector('#toc').setAttribute('aria-label','المحتويات');
+ document.querySelectorAll('#reading a').forEach((a,j)=>a.textContent=['OpenStax · التشريح ووظائف الأعضاء، الطبعة الثانية','كليفلاند كلينك · جسم الإنسان','الأعضاء'][j]);
+}
+const labels=L.arabic?await (await fetch('data/credits-ar.json')).json():{};
+const tr=x=>labels[x]||x;
+const root=document.querySelector('#sources'),menu=document.querySelector('#toc');
+const element=(parent,tag,label,cls)=>{const el=document.createElement(tag);if(label)el.textContent=tr(label);if(cls)el.className=cls;parent.append(el);return el};
+function link(parent,label,url){const a=element(parent,'a',label);a.href=url;return a}
+function section(name,id){
+ const section=element(root,'section');section.id=id;
+ element(section,'h2',name);link(menu,name,'#'+id);return section
+}
+function article(parent,name,caption,id){
+ const item=element(parent,'article');if(id)item.id=id;
+ element(item,'h3',name);if(caption){const p=element(item,'p',caption);if(L.arabic&&!labels[caption])p.lang='en'}
+ return element(item,'div','','links')
+}
+const topLink=group=>link(group,'Back to the contents','#top').className='close';
+const data=await (await fetch('data/credits.json')).json();
+link(menu,'Further reading','#reading');
+const groups=['anatomy','portraits','organs','cells','molecules','terminology','viewer'];
+let current='',container;
+for(const rec of data.families){
+ if(current!==rec.group){if(container)topLink(container);current=rec.group;container=section(current,groups.shift())}
+ const links=article(container,rec.title,rec.creator,rec.id);
+ const license=data.licenses[rec.license];
+ if(license?.url)link(links,license.label,license.url);
+ for(const {label,url} of rec.links)link(links,label,url);
+ if(!rec.links.length)link(links,'Original record','https://the-human-atlas.openai.chatgpt.site/credits.html#'+rec.id);
+}
+topLink(container);
+const tables=section('ASCT+B table register','table-register');
+for(const t of data.tables.sort((a,b)=>a.name.localeCompare(b.name))){
+ const name=t.name.split('table for ').pop();
+ const links=article(tables,tr(name)+' · '+t.version,t.authors.replaceAll(';',',')+' · '+t.date+' · '+L.number(t.rows)+(L.arabic?' صفًا':' rows'),'table-'+t.id);
+ link(links,'Published release',t.url);link(links,'Source CSV',t.source);link(links,t.license,'https://creativecommons.org/licenses/by/4.0/')
+}
+topLink(tables);
+const archive=section('Structure and map register','structure-register');
+for(const [pattern,title,id] of [[/^PDB-/,'Protein Data Bank','entries-pdb'],[/^EMD-/,'Electron Microscopy Data Bank','entries-emdb'],[/^CCD-/,'Chemical Component Dictionary','entries-ccd'],[/^(?!PDB-|EMD-|CCD-)/,'UniProt identifiers','entries-uniprot']]){
+ const rows=data.records.filter(row=>pattern.test(row[0]));
+ const links=article(archive,tr(title)+' · '+L.number(rows.length),'',id);
+ for(const [name,url] of rows)link(links,name.replace(/^(PDB-|CCD-)/,''),url).dir='ltr'
+}
+topLink(archive);
+const notes=section('Software and font notices','notices');
+const type=article(notes,'Fonts and software','The saved edition uses Newsreader and Source Sans 3. The original live viewer has additional third-party software notices.');
+link(type,'Newsreader license','fonts/newsreader-license.txt');link(type,'Source Sans 3 license','fonts/sourcesans3-license.txt');link(type,'Original software notices','https://the-human-atlas.openai.chatgpt.site/credits.html#notices');
+const idx=article(notes,'Illustrated views','The original registers identify the reference bodies, image entries, motion recordings and source materials.','stills');
+for(const [name,path] of [['Image index','data/plates.json'],['Recording index','data/motion.json'],['Source register','attributions.json'],['Credits in Markdown','CREDITS.md']])link(idx,name,'https://the-human-atlas.openai.chatgpt.site/'+path);
+topLink(notes);
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>
