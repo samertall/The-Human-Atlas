@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Samer Tallauze">
 <script src="language.js"></script><title>Sources and credits · The Human Atlas</title>
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="atlas.css">
 <link rel="stylesheet" href="bilingual.css"><style>
@@ -35,11 +36,27 @@ html[dir=rtl] #toc a{line-height:1.6}
 #top .links a{unicode-bidi:isolate}
 #top .split{grid-template-columns:23% minmax(0,1fr)}
 #top article{overflow-wrap:anywhere}
+.project-credit{max-width:760px;border-inline-start:2px solid #efcbb5;padding:4px 18px;margin:0 0 30px}
+.project-credit h2{font-size:1.55rem;margin:0 0 8px;letter-spacing:-.018em}
+.project-credit p{margin:0}
+.project-credit [lang=ar]{display:none}
+html[lang=ar] .project-credit [lang=en]{display:none}
+html[lang=ar] .project-credit [lang=ar]{display:block}
 </style>
 </head>
 <body id="top">
 <div id="creditsBar"><a class="brand" href="./#body"><img src="mark.svg" alt="">The Human Atlas</a><button class="language" dir="auto"></button></div>
 <h1>Sources and credits</h1>
+<div class="project-credit" id="project-credit">
+ <div lang="en">
+  <h2>Designed and built by <a href="https://github.com/samertall">Samer Tallauze</a></h2>
+  <p>Creator of this independent bilingual web edition of The Human Atlas, including its user experience and interactive implementation.</p>
+ </div>
+ <div lang="ar" dir="rtl">
+  <h2>تصميم وتطوير <a href="https://github.com/samertall">سامر طلوزه</a></h2>
+  <p>مطوّر هذه النسخة المستقلة ثنائية اللغة من أطلس جسم الإنسان، بما في ذلك تجربة المستخدم والتنفيذ التفاعلي.</p>
+ </div>
+</div>
 <p>This independent reader uses anatomical illustrations, motion recordings, navigation artwork and a structure index from <a href="https://the-human-atlas.openai.chatgpt.site/#body">The Human Atlas</a>. The illustrations and recordings are unchanged. The interface, interactive regions, search and explanations have been rebuilt. The local 3D viewer renders anatomical surface data from the same atlas with Three.js r160. Models are simplified and do not represent every microscopic study. The bilingual edition preserves scientific identifiers, author credits and legal attributions.</p>
 <p>Each source has its own terms. The original <a href="https://the-human-atlas.openai.chatgpt.site/credits.html">credits and licenses</a> document how the Atlas authors assembled the illustrations, including which studies use separate reference specimens. The register below follows the December 17, 2026 edition.</p>
 <p>This is an educational reference. It does not provide a diagnosis or personal medical advice.</p>
